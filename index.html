@@ -1,0 +1,2782 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tela Studio — MiniMax H3 Paneli</title>
+  <style>
+    :root {
+      --bg: #2b303a;
+      --card: #343b47;
+      --card2: #3e4654;
+      --border: #4d5768;
+      --text: #edf2f7;
+      --muted: #b0bac9;
+      --accent: #4f8cff;
+      --accent2: #22c55e;
+      --danger: #f87171;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: 0.3px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: rgba(79, 140, 255, 0.2);
+      color: #a8c7ff;
+      border: 1px solid rgba(79, 140, 255, 0.4);
+      font-weight: 600;
+    }
+    .layout {
+      display: flex;
+      gap: 0;
+      padding: 14px 16px;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      align-items: flex-start;
+    }
+    .layout.swapped {
+      flex-direction: row-reverse;
+    }
+    .col-controls {
+      flex: 0 0 54%;
+      min-width: 180px;
+    }
+    .col-preview {
+      flex: 1 1 0%;
+      min-width: 180px;
+    }
+    .main-divider {
+      width: 14px;
+      flex: 0 0 14px;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: stretch;
+      user-select: none;
+    }
+    .main-divider::after {
+      content: "";
+      width: 3px;
+      height: 64px;
+      border-radius: 99px;
+      background: var(--border);
+      transition: background 0.15s;
+    }
+    .main-divider:hover::after, .main-divider.dragging::after {
+      background: var(--accent);
+    }
+    body.layout-locked .drag-handle {
+      cursor: default !important;
+    }
+    #handleModel {
+      cursor: grab;
+      user-select: none;
+    }
+    #handleModel:active {
+      cursor: grabbing;
+    }
+    body.layout-locked #handleModel {
+      cursor: default !important;
+    }
+    body.layout-locked .main-divider,
+    body.layout-locked .split-divider {
+      pointer-events: none;
+      opacity: 0.3;
+    }
+    body.layout-locked .win-btn {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    @media (max-width: 1100px) {
+      .layout, .layout.swapped { flex-direction: column; gap: 14px; }
+      .col-controls, .col-preview { flex: 1 1 auto !important; width: 100%; min-width: 0; }
+      .main-divider { display: none; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    select option {
+      background-color: #2b303a;
+      color: #edf2f7;
+    }
+    textarea {
+      min-height: 155px;
+      resize: vertical;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .chip:hover, .chip.active {
+      border-color: var(--accent);
+      background: rgba(79, 140, 255, 0.25);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+      padding: 12px 18px;
+      font-size: 14.5px;
+      box-shadow: 0 2px 10px rgba(79, 140, 255, 0.35);
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.16);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+    .btn-danger:hover { background: rgba(248, 113, 113, 0.28); }
+    .btn-ghost {
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+
+    .lora-row {
+      display: grid;
+      grid-template-columns: 44px 96px 110px 1fr 64px 96px 30px;
+      gap: 5px;
+      align-items: center;
+      margin-bottom: 8px;
+      transition: opacity 0.15s;
+    }
+    .lora-row.lora-off {
+      opacity: 0.48;
+    }
+    .lora-switch {
+      padding: 6px 4px !important;
+      font-size: 11px !important;
+      font-weight: 700;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .lora-switch.on {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.55);
+    }
+    .lora-switch.off {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+    }
+    @media (max-width: 850px) {
+      .lora-row { grid-template-columns: 44px 96px 1fr 64px 30px; }
+      .lora-row .lora-search, .lora-row .lora-mode { grid-column: span 2; }
+    }
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .ref-box {
+      background: var(--card2);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      position: relative;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: grab;
+      transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+    }
+    .ref-box.drag-over {
+      border-color: var(--accent);
+      border-style: solid;
+      background: rgba(79, 140, 255, 0.18);
+    }
+    .ref-box.dragging {
+      opacity: 0.45;
+    }
+    .ref-box img {
+      max-width: 100%;
+      max-height: 95px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    .ref-box .ref-name {
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .ref-remove {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      background: rgba(248, 113, 113, 0.22);
+      color: #fecaca;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .ref-remove:hover { background: rgba(248, 113, 113, 0.4); }
+    .progress-wrap {
+      background: var(--card2);
+      border-radius: 8px;
+      height: 10px;
+      overflow: hidden;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 0.3s;
+    }
+    .log-box {
+      background: #242933;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 11.5px;
+      color: #d5dde8;
+      max-height: 170px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .player-wrap {
+      background: #222730;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      min-height: 220px;
+      height: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .player-wrap video, .player-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+    .live-body {
+      display: flex;
+      gap: 0;
+      height: 330px;
+      min-height: 210px;
+      max-height: 800px;
+      resize: vertical;
+      overflow: hidden;
+    }
+    .floating-win .live-body {
+      height: auto !important;
+      max-height: none !important;
+      flex: 1 1 auto !important;
+      resize: none !important;
+    }
+    .live-drawer {
+      width: 44%;
+      min-width: 170px;
+      flex: 0 0 44%;
+      background: #242933;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .live-drawer.collapsed {
+      display: none;
+    }
+    .live-drawer .log-box {
+      flex: 1;
+      max-height: none;
+      min-height: 60px;
+    }
+    .live-main {
+      flex: 1 1 auto;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .split-divider {
+      width: 10px;
+      flex: 0 0 10px;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .split-divider::after {
+      content: "";
+      width: 3px;
+      height: 38px;
+      border-radius: 99px;
+      background: var(--border);
+      transition: background 0.15s;
+    }
+    .split-divider:hover::after, .split-divider.dragging::after {
+      background: var(--accent);
+    }
+    .vlc-body {
+      display: flex;
+      gap: 10px;
+      height: 360px;
+      min-height: 220px;
+      max-height: 800px;
+      resize: vertical;
+      overflow: hidden;
+    }
+    .floating-win .vlc-body {
+      height: auto !important;
+      max-height: none !important;
+      flex: 1 1 auto !important;
+      resize: none !important;
+    }
+    .vlc-main {
+      flex: 1 1 auto;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .vlc-drawer {
+      width: 245px;
+      flex: 0 0 245px;
+      background: #242933;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .vlc-drawer.collapsed {
+      display: none;
+    }
+    .vlc-item {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .vlc-item:hover, .vlc-item.active {
+      border-color: var(--accent);
+      background: rgba(79, 140, 255, 0.18);
+    }
+    .vlc-thumb {
+      width: 58px;
+      height: 44px;
+      flex: 0 0 58px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #141820;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vlc-thumb video, .vlc-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .vlc-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .vlc-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vlc-meta {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .floating-win {
+      position: fixed !important;
+      z-index: 100 !important;
+      resize: both !important;
+      overflow: auto !important;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55) !important;
+      border: 1px solid var(--accent) !important;
+      background: var(--card) !important;
+      border-radius: 12px !important;
+      padding: 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      min-width: 240px !important;
+      min-height: 180px !important;
+      margin: 0 !important;
+    }
+    .floating-win.media-win {
+      overflow: hidden !important;
+    }
+    .floating-win .drag-handle {
+      cursor: move;
+      user-select: none;
+    }
+    .floating-win .history-player-box {
+      height: auto !important;
+      max-height: none !important;
+      flex: 1 1 auto !important;
+      resize: none !important;
+    }
+    .win-tools {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .win-btn {
+      padding: 2px 7px !important;
+      font-size: 11.5px !important;
+    }
+    .queue-box {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .gal-item {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .gal-item:hover { border-color: var(--accent); }
+    .gal-item .gname { font-size: 12px; font-weight: 600; word-break: break-all; }
+    .gal-item .gmeta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .status-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--card2);
+      color: var(--muted);
+    }
+    .status-pill.running { background: rgba(79,140,255,0.22); color: #a8c7ff; }
+    .status-pill.done { background: rgba(34,197,94,0.22); color: #86efac; }
+    .status-pill.error { background: rgba(248,113,113,0.22); color: #fecaca; }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>⚡ Tela Studio</span>
+      <span class="badge">MiniMax H3 · Zero-VRAM WebUI</span>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <button id="langToggleBtn" class="btn btn-ghost" title="Switch language (EN / TR)" onclick="toggleLang()">🌐 TR</button>
+      <span id="statusPill" class="status-pill">Ready</span>
+      <button id="warmModeBtn" class="btn btn-ghost" title="Warm Engine (tela serve): keeps model in memory across renders" onclick="toggleWarmMode()">🔥 Warm Engine: Off</button>
+      <button id="warmFreeBtn" class="btn btn-ghost" style="display:none;" title="Free warm engine VRAM" onclick="freeWarmVram()">🧹 VRAM</button>
+      <button id="openOutputsBtn" class="btn btn-ghost" onclick="openOutputs()">📁 Outputs</button>
+      <button id="reloadModelsBtn" class="btn btn-ghost" onclick="loadModels()">🔄 Refresh</button>
+      <button id="floatColCtrlBtn" class="btn btn-ghost" title="Detach cards 1-4 into a floating window" onclick="toggleFloat('colControls','floatColCtrlBtn','tela_float_colctrl')">↗ Detach 1-4</button>
+      <button id="swapColsBtn" class="btn btn-ghost" title="Swap left/right columns" onclick="toggleSwapCols()">⇄ Swap L/R</button>
+      <button id="lockLayoutBtn" class="btn btn-ghost" title="Lock / unlock layout" onclick="toggleLockLayout()">🔓 Lock</button>
+      <button id="resetFloatsBtn" class="btn btn-ghost" title="Reset all floating windows" onclick="resetAllFloats()">↩ Reset</button>
+    </div>
+  </header>
+
+  <div id="mainLayout" class="layout">
+    <!-- SOL KOLON: AYARLAR -->
+    <div id="colControls" class="col-controls">
+      <div id="cardModel" class="card">
+        <h2 id="handleModel" class="drag-handle">
+          <span>1. Hazır Tarif &amp; Model</span>
+          <div class="win-tools">
+            <button class="btn btn-ghost win-btn" title="Küçült" onclick="resizeCardWin('cardModel','tela_float_model',-60)">−</button>
+            <button class="btn btn-ghost win-btn" title="Büyüt" onclick="resizeCardWin('cardModel','tela_float_model',60)">+</button>
+            <button id="floatModelBtn" class="btn btn-ghost win-btn" onclick="toggleFloat('cardModel','floatModelBtn','tela_float_model')">↗ Taşı</button>
+          </div>
+        </h2>
+        <div class="chips" id="presetChips">
+          <button class="chip active" onclick="applyPreset('pika', this)">⚡ Pika 6-Step (Önerilen)</button>
+          <button class="chip" onclick="applyPreset('dmad', this)">🚀 DMAD 4-Step Turbo</button>
+          <button class="chip" onclick="applyPreset('dwd', this)">🎬 DWD 4-Step (pi-H3)</button>
+          <button class="chip" onclick="applyPreset('still', this)">🖼️ Tek Kare Görsel</button>
+          <button class="chip" style="border-color:rgba(250,204,21,0.5); color:#fde047;" onclick="saveCustomPreset()">⭐ Tarif Kaydet</button>
+        </div>
+        <div class="chips" id="customPresetChips" style="display:none;"></div>
+
+        <label>Checkpoint (Diffusion Model)</label>
+        <select id="checkpoint"></select>
+
+        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+          <label style="margin:0;">LoRA'lar (İstediğin kadar ekle)</label>
+          <button class="btn btn-ghost" onclick="addLoraRow()">+ LoRA Ekle</button>
+        </div>
+        <div id="loraList" style="margin-top:6px;"></div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-bottom:14px; align-items:stretch;">
+        <button id="renderBtn" class="btn btn-primary" onclick="startRender()">▶ ÜRETİMİ BAŞLAT</button>
+        <select id="batchCount" title="Aynı prompttan kaç varyasyon sıraya atılsın?" style="width:78px; flex:0 0 78px; font-weight:700; text-align:center;">
+          <option value="1" selected>x1</option>
+          <option value="2">x2</option>
+          <option value="3">x3</option>
+          <option value="5">x5</option>
+        </select>
+        <button id="cancelBtn" class="btn btn-danger" style="display:none; min-width:130px; padding:12px 16px;" onclick="cancelRender()">⏹ Durdur</button>
+      </div>
+
+      <div id="cardPrompt" class="card">
+        <h2 id="handlePrompt" class="drag-handle">
+          <span>2. Prompt</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button class="btn" style="background:rgba(34,197,94,0.22); color:#86efac; border:1px solid rgba(34,197,94,0.5); padding:6px 11px; font-size:12px;" onclick="clearAndPastePrompt()">📋 Temizle &amp; Yapıştır</button>
+            <button class="btn btn-ghost" onclick="clearPrompt()">🗑 Temizle</button>
+            <button class="btn btn-ghost" onclick="fillRef2VASemplate()">📝 Ref2VA Şablonu</button>
+            <button class="btn btn-ghost win-btn" title="Küçült" onclick="resizeCardWin('cardPrompt','tela_float_prompt',-60)">−</button>
+            <button class="btn btn-ghost win-btn" title="Büyüt" onclick="resizeCardWin('cardPrompt','tela_float_prompt',60)">+</button>
+            <button id="floatPromptBtn" class="btn btn-ghost win-btn" onclick="toggleFloat('cardPrompt','floatPromptBtn','tela_float_prompt')">↗ Taşı</button>
+          </div>
+        </h2>
+        <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px; flex-wrap:wrap;">
+          <select id="llmModel" style="flex:1 1 200px; min-width:150px; padding:6px 9px; font-size:12px;" title="Oto H3 Prompt yazacak yerel GGUF modeli"></select>
+          <select id="mmprojModel" style="flex:0 1 190px; min-width:130px; padding:6px 8px; font-size:12px;" title="Görsel anlama (Vision) için mmproj.gguf dosyası"></select>
+          <select id="autoPromptMode" style="width:118px; flex:0 0 118px; padding:6px 8px; font-size:12px;">
+            <option value="Ref2VA" selected>Ref2VA (6 Bölüm)</option>
+            <option value="T2VA">Base (T2VA)</option>
+          </select>
+          <button id="autoPromptBtn" class="btn" style="background:rgba(139,92,246,0.28); color:#ddd6fe; border:1px solid rgba(139,92,246,0.55); padding:6px 12px; font-size:12px; white-space:nowrap;" onclick="runAutoPrompt()">✨ Oto H3 Prompt</button>
+          <button id="llmInstToggleBtn" class="btn btn-ghost" style="padding:6px 10px; font-size:12px;" title="LLM'e kalıcı özel talimat / kural ekle" onclick="toggleLlmInst()">⚙️ Talimat</button>
+          <button id="autoPromptCancelBtn" class="btn btn-danger" style="display:none; padding:6px 10px; font-size:12px;" onclick="cancelAutoPrompt()">⏹ İptal</button>
+        </div>
+        <div id="llmInstBox" style="display:none; margin-bottom:8px; background:#242933; border:1px solid var(--border); border-radius:8px; padding:8px;">
+          <label style="font-size:11px; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <span>⚙️ LLM Özel Talimatı (Her Oto Prompt'ta uyacağı kuralların)</span>
+            <span style="display:inline-flex; gap:6px; align-items:center;">
+              <button id="llmInstEnableBtn" type="button" class="btn lora-switch on" style="padding:2px 9px !important;" onclick="toggleLlmInstEnabled()">ON</button>
+              <button class="btn btn-ghost" style="padding:1px 7px; font-size:10.5px;" onclick="document.getElementById('llmInstruction').value=''; updateLlmInstBadge(); saveState();">Temizle</button>
+            </span>
+          </label>
+          <textarea id="llmInstruction" style="min-height:54px; height:58px; font-size:12px;" placeholder="Örn: Diyalogları hep Türkçe yaz, kamera yakın plan olsun, LoRA trigger kelimesi olarak 'xyz' ekle..." oninput="updateLlmInstBadge(); saveState();"></textarea>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label style="font-size:11px; margin-bottom:3px; display:flex; justify-content:space-between; align-items:center;">
+            <span>💡 LLM Kısa Fikir Alanı (silinmez, düzenleyip tekrar üretebilirsin)</span>
+            <button class="btn btn-ghost" style="padding:1px 7px; font-size:10.5px;" onclick="document.getElementById('llmIdea').value=''; saveState();">Temizle</button>
+          </label>
+          <textarea id="llmIdea" style="min-height:58px; height:64px; font-size:12.5px;" placeholder="Örn: ref 1 adam ve ref 2 kadın yolda yürürken ref 3 gelir ve merhaba der"></textarea>
+        </div>
+        <div id="apStatusBox" style="display:none; background:#242933; border:1px solid var(--border); border-radius:8px; padding:7px 10px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; font-size:11.5px; gap:8px;">
+            <span id="apPhaseText" style="color:#ddd6fe; font-weight:600;">Hazırlanıyor...</span>
+            <span id="apElapsedText" class="muted">0.0 sn</span>
+          </div>
+          <div class="progress-wrap" style="margin:6px 0 0 0; height:7px;">
+            <div id="apProgressBar" class="progress-bar" style="background:linear-gradient(90deg, #8b5cf6, #22c55e);"></div>
+          </div>
+        </div>
+        <textarea id="prompt" placeholder="Kısa fikrini yazıp '✨ Oto H3 Prompt' diyebilir ya da tam H3 promptunu buraya yapıştırabilirsin..."></textarea>
+      </div>
+
+      <div id="cardRefs" class="card">
+        <h2 id="handleRefs" class="drag-handle">
+          <span>3. Referans Görseller / Video / Ses (İsteğe Bağlı)</span>
+          <div class="win-tools">
+            <button id="toggleRefsBtn" class="btn btn-ghost win-btn" onclick="toggleRefsBody()">▾ Gizle</button>
+            <button class="btn btn-ghost" onclick="addRefSlot()">+ Referans Ekle</button>
+            <button class="btn btn-ghost" onclick="clearRefs()">Temizle</button>
+            <button class="btn btn-ghost win-btn" title="Küçült" onclick="resizeCardWin('cardRefs','tela_float_refs',-60)">−</button>
+            <button class="btn btn-ghost win-btn" title="Büyüt" onclick="resizeCardWin('cardRefs','tela_float_refs',60)">+</button>
+            <button id="floatRefsBtn" class="btn btn-ghost win-btn" onclick="toggleFloat('cardRefs','floatRefsBtn','tela_float_refs')">↗ Taşı</button>
+          </div>
+        </h2>
+        <div id="refsBody">
+        <div id="refGrid" class="ref-grid"></div>
+        <div class="row" style="margin-top:10px; margin-bottom:0;">
+          <div>
+            <label>İlk Kare (--first-frame, I2V için)</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="firstFramePath" placeholder="Boş bırakılabilir" readonly />
+              <input type="file" id="firstFrameFile" style="display:none" onchange="uploadFrame('firstFramePath', this)" />
+              <button class="btn btn-ghost" onclick="document.getElementById('firstFrameFile').click()">Seç</button>
+              <button class="btn btn-danger" style="padding:6px 9px;" title="Temizle" onclick="clearFrame('firstFramePath','firstFrameFile')">×</button>
+            </div>
+          </div>
+          <div>
+            <label>Son Kare (--last-frame, FL2V için)</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="lastFramePath" placeholder="Boş bırakılabilir" readonly />
+              <input type="file" id="lastFrameFile" style="display:none" onchange="uploadFrame('lastFramePath', this)" />
+              <button class="btn btn-ghost" onclick="document.getElementById('lastFrameFile').click()">Seç</button>
+              <button class="btn btn-danger" style="padding:6px 9px;" title="Temizle" onclick="clearFrame('lastFramePath','lastFrameFile')">×</button>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div id="cardSettings" class="card">
+        <h2 id="handleSettings" class="drag-handle">
+          <span>4. Çözünürlük, Süre &amp; Motor Ayarları</span>
+          <div class="win-tools">
+            <button class="btn btn-ghost win-btn" title="Küçült" onclick="resizeCardWin('cardSettings','tela_float_settings',-60)">−</button>
+            <button class="btn btn-ghost win-btn" title="Büyüt" onclick="resizeCardWin('cardSettings','tela_float_settings',60)">+</button>
+            <button id="floatSettingsBtn" class="btn btn-ghost win-btn" onclick="toggleFloat('cardSettings','floatSettingsBtn','tela_float_settings')">↗ Taşı</button>
+          </div>
+        </h2>
+
+        <label>Hızlı Boyut</label>
+        <div class="chips" id="sizeChips">
+          <button class="chip active" onclick="setSize('960x960', this)">1:1 Kare (960x960)</button>
+          <button class="chip" onclick="setSize('512x512', this)">1:1 512p (512x512)</button>
+          <button class="chip" onclick="setSize('896x512', this)">16:9 512p (896x512)</button>
+          <button class="chip" onclick="setSize('512x896', this)">9:16 512p (512x896)</button>
+          <button class="chip" onclick="setSize('1344x768', this)">16:9 768p (1344x768)</button>
+          <button class="chip" onclick="setSize('736x1312', this)">9:16 Reels (736x1312)</button>
+          <button class="chip" onclick="setSize('1920x1088', this)">16:9 1080p</button>
+          <button class="chip" onclick="setSize('1088x1920', this)">9:16 1080p</button>
+        </div>
+
+        <label>Hızlı Süre</label>
+        <div class="chips">
+          <button class="chip" onclick="setFrames(73)">3 sn (73f)</button>
+          <button class="chip" onclick="setFrames(124)">5.2 sn (124f)</button>
+          <button class="chip" onclick="setFrames(192)">8 sn (192f)</button>
+          <button class="chip" onclick="setFrames(217)">9 sn (217f)</button>
+          <button class="chip" onclick="setFrames(1)">Tek Kare (1f)</button>
+        </div>
+
+        <div class="row-4">
+          <div>
+            <label>Boyut (WxH)</label>
+            <input type="text" id="size" value="960x960" />
+          </div>
+          <div>
+            <label>Kare (Frames)</label>
+            <input type="number" id="frames" value="124" min="1" max="480" />
+          </div>
+          <div>
+            <label>Ses (--audio)</label>
+            <select id="audio">
+              <option value="generate" selected>generate (Üret)</option>
+              <option value="none">none (Sessiz)</option>
+              <option value="forced">forced (Ref sesten)</option>
+            </select>
+          </div>
+          <div>
+            <label>Seed (-1 = Rastgele)</label>
+            <input type="number" id="seed" value="-1" />
+          </div>
+        </div>
+
+        <div class="row-4">
+          <div>
+            <label>Sampler</label>
+            <select id="sampler">
+              <option value="lcm" selected>lcm</option>
+              <option value="euler">euler</option>
+              <option value="piflow">piflow</option>
+              <option value="res_multistep">res_multistep</option>
+              <option value="er_sde">er_sde</option>
+              <option value="dpmpp_2m">dpmpp_2m</option>
+            </select>
+          </div>
+          <div>
+            <label>Steps (Knots boşsa)</label>
+            <input type="number" id="steps" value="4" placeholder="4" />
+          </div>
+          <div>
+            <label>CFG</label>
+            <input type="text" id="cfg" value="" placeholder="1.0" />
+          </div>
+          <div>
+            <label>Shift</label>
+            <input type="text" id="shift" value="" placeholder="6/3 veya 12/3" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label>Knots (Pika 6-Step için dolu, başka sampler'da boş bırak)</label>
+          <input type="text" id="knots" value="" placeholder="Örn: 1.0,0.972973,0.923077,0.8,0.571429,0.333333,0.0" />
+        </div>
+
+        <div class="row-4">
+          <div>
+            <label>VRAM Bütçesi</label>
+            <select id="vramBudget">
+              <option value="14gb" selected>14gb</option>
+              <option value="12gb">12gb</option>
+              <option value="16gb">16gb</option>
+              <option value="8gb">8gb</option>
+              <option value="6gb">6gb</option>
+              <option value="auto">auto</option>
+            </select>
+          </div>
+          <div>
+            <label>RAM Bütçesi</label>
+            <select id="ramBudget">
+              <option value="16gb" selected>16gb</option>
+              <option value="12gb">12gb</option>
+              <option value="20gb">20gb</option>
+              <option value="8gb">8gb</option>
+              <option value="auto">auto</option>
+            </select>
+          </div>
+          <div>
+            <label>DiT Quant</label>
+            <select id="quantDit">
+              <option value="auto" selected>auto</option>
+              <option value="nvfp4a8">nvfp4a8 (Blackwell En Kaliteli)</option>
+              <option value="nvfp4">nvfp4 (Blackwell En Hızlı)</option>
+              <option value="w4a8">w4a8 (4-bit)</option>
+              <option value="int8">int8</option>
+            </select>
+          </div>
+          <div>
+            <label>Dosya Adı (Opsiyonel)</label>
+            <input type="text" id="filename" placeholder="oto_tarih.mp4" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="mainDivider" class="main-divider" title="1-2-3-4 panelinin genişliğini sola/sağa sürükleyerek ayarla"></div>
+
+    <!-- SAĞ KOLON: CANLI İZLEME & GALERİ -->
+    <div id="colPreview" class="col-preview">
+      <div id="cardLive" class="card media-win">
+        <h2 id="previewDragHandle" class="drag-handle" title="Ayırıldığında buradan tutup taşıyabilirsin">
+          <span id="previewTitle" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">⚡ Canlı Önizleme</span>
+          <div class="win-tools">
+            <span id="elapsedText" class="muted" style="margin-right:4px;">0.0 sn</span>
+            <label title="Canlı önizleme çözünürlük kalitesi (%10 - %100)" style="display:inline-flex; align-items:center; gap:4px; margin:0 4px 0 0; font-size:11px; color:var(--muted); text-transform:none;">
+              <span>Kalite</span>
+              <input type="range" id="previewQuality" min="10" max="100" step="10" value="50" style="width:68px; padding:0; accent-color:var(--accent); cursor:pointer;" oninput="document.getElementById('previewQualityVal').textContent='%' + this.value; saveState();" />
+              <span id="previewQualityVal" style="min-width:30px; color:var(--text); font-weight:600;">%50</span>
+            </label>
+            <button id="liveToggleBtn" class="btn btn-ghost win-btn" title="Canlı durum panelini aç/kapat" onclick="toggleLiveDrawer()">☰ Durum</button>
+            <a id="downloadLink" href="#" download style="display:none; color:#8ab4ff; font-size:12px; text-decoration:none; padding:0 4px;" title="İndir">⬇</a>
+            <button class="btn btn-ghost win-btn" title="Küçült" onclick="resizeLiveWin(-60)">−</button>
+            <button class="btn btn-ghost win-btn" title="Büyüt" onclick="resizeLiveWin(60)">+</button>
+            <button id="floatPreviewBtn" class="btn btn-ghost win-btn" title="Ekranda istediğin yere taşı" onclick="toggleFloat('cardLive', 'floatPreviewBtn', 'tela_float_prev')">↗ Taşı</button>
+          </div>
+        </h2>
+        <div id="liveBody" class="live-body">
+          <div id="liveDrawer" class="live-drawer">
+            <div style="display:flex; justify-content:space-between; font-size:12px; gap:6px; flex-wrap:wrap;">
+              <span id="phaseText">Bekliyor...</span>
+              <span id="speedText" style="color:#4ade80; font-weight:600;"></span>
+            </div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;" id="vramText"></div>
+            <div class="progress-wrap">
+              <div id="progressBar" class="progress-bar"></div>
+            </div>
+            <div id="logBox" class="log-box">Hazır. Model ve prompt seçip "ÜRETİMİ BAŞLAT" butonuna bas.</div>
+            <div id="queueBox" class="queue-box"></div>
+          </div>
+          <div id="splitDivider" class="split-divider" title="Sürükleyerek genişliği ayarla"></div>
+          <div class="live-main">
+            <div id="playerWrap" class="player-wrap">
+              <span class="muted" style="padding:10px; text-align:center;">Canlı önizleme ve son video burada oynar</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cardGallery" class="card media-win">
+        <h2 id="handleGallery" class="drag-handle">
+          <span id="historyTitle" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎬 Geçmiş Çıktılar</span>
+          <div class="win-tools">
+            <button id="vlcToggleBtn" class="btn btn-ghost win-btn" title="Oynatma listesini aç/kapat" onclick="toggleVlcDrawer()">☰ Liste</button>
+            <button id="metaLoadBtn" class="btn btn-ghost win-btn" style="display:none; border-color:rgba(79,140,255,0.5); color:#93c5fd;" title="Bu videonun model, LoRA, seed ve çözünürlük ayarlarını geri yükle (mevcut promptuna dokunmaz)" onclick="loadActiveMeta()">↩ Ayarlar</button>
+            <button id="lastFrameFirstBtn" class="btn btn-ghost win-btn" style="display:none;" title="Bu videonun son karesini İlk Kare yap (devam sahnesi)" onclick="useLastFrame('first')">➡ İlk Kare</button>
+            <button id="lastFrameRefBtn" class="btn btn-ghost win-btn" style="display:none;" title="Bu videonun son karesini Ref 1 yap" onclick="useLastFrame('ref1')">➡ Ref 1</button>
+            <button class="btn" style="padding:5px 11px; font-size:12px; font-weight:600; background:rgba(79,140,255,0.22); color:#93c5fd; border:1px solid rgba(79,140,255,0.55);" title="Listeyi yenile" onclick="loadOutputs()">🔄 Yenile</button>
+            <button class="btn btn-danger win-btn" title="Oynatma listesini temizle (dosyalar _arsiv klasörüne taşınır)" onclick="clearOutputsList()">🗑 Temizle</button>
+            <a id="historyDownload" href="#" download style="display:none; color:#8ab4ff; font-size:12px; text-decoration:none; padding:0 4px;" title="İndir">⬇</a>
+            <button class="btn btn-ghost win-btn" title="Küçült" onclick="resizeVlcWin(-60)">−</button>
+            <button class="btn btn-ghost win-btn" title="Büyüt" onclick="resizeVlcWin(60)">+</button>
+            <button id="floatGalleryBtn" class="btn btn-ghost win-btn" onclick="toggleFloat('cardGallery','floatGalleryBtn','tela_float_gallery')">↗ Taşı</button>
+          </div>
+        </h2>
+        <div id="vlcBody" class="vlc-body">
+          <div id="gallery" class="vlc-drawer"></div>
+          <div class="vlc-main">
+            <div id="historyPlayerWrap" class="player-wrap">
+              <span class="muted" style="padding:12px; text-align:center;">Soldaki listeden bir çıktı seçip izleyebilirsin</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let MODELS = { checkpoints: [], loras: [] };
+    let REFS = [null, null, null];
+    let pollTimer = null;
+    let isRestoring = false;
+    const STORAGE_KEY = 'tela_studio_state_v1';
+
+    function saveState() {
+      if (isRestoring) return;
+      const loras = [];
+      document.querySelectorAll('#loraList .lora-row').forEach(row => {
+        const sel = row.querySelector('.lora-select');
+        const str = row.querySelector('.lora-strength');
+        const mod = row.querySelector('.lora-mode');
+        const sw = row.querySelector('.lora-switch');
+        if (sel && str && mod) {
+          loras.push({
+            path: sel.value,
+            strength: str.value,
+            mode: mod.value,
+            enabled: sw ? sw.dataset.enabled !== '0' : true,
+          });
+        }
+      });
+      const state = {
+        checkpoint: document.getElementById('checkpoint').value,
+        loras,
+        llmIdea: document.getElementById('llmIdea').value,
+        llmInstruction: document.getElementById('llmInstruction').value,
+        llmInstructionEnabled: llmInstEnabled,
+        prompt: document.getElementById('prompt').value,
+        refs: REFS,
+        first_frame: document.getElementById('firstFramePath').value,
+        last_frame: document.getElementById('lastFramePath').value,
+        size: document.getElementById('size').value,
+        frames: document.getElementById('frames').value,
+        audio: document.getElementById('audio').value,
+        seed: document.getElementById('seed').value,
+        sampler: document.getElementById('sampler').value,
+        steps: document.getElementById('steps').value,
+        cfg: document.getElementById('cfg').value,
+        shift: document.getElementById('shift').value,
+        knots: document.getElementById('knots').value,
+        vramBudget: document.getElementById('vramBudget').value,
+        ramBudget: document.getElementById('ramBudget').value,
+        quantDit: document.getElementById('quantDit').value,
+        filename: document.getElementById('filename').value,
+        previewQuality: document.getElementById('previewQuality').value,
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let dragRefIdx = null;
+    function renderAllRefBoxes() {
+      const grid = document.getElementById('refGrid');
+      grid.innerHTML = '';
+      REFS.forEach((item, idx) => {
+        const box = document.createElement('div');
+        box.className = 'ref-box';
+        box.id = 'refBox' + idx;
+        box.draggable = true;
+        box.title = 'Sürükleyip başka bir Ref kutusuna bırakarak yer değiştirebilirsin';
+
+        box.addEventListener('dragstart', (e) => {
+          dragRefIdx = idx;
+          box.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          try { e.dataTransfer.setData('text/plain', String(idx)); } catch (err) {}
+        });
+        box.addEventListener('dragend', () => {
+          dragRefIdx = null;
+          box.classList.remove('dragging');
+          document.querySelectorAll('#refGrid .ref-box').forEach(b => b.classList.remove('drag-over'));
+        });
+        box.addEventListener('dragover', (e) => {
+          if (dragRefIdx === null || dragRefIdx === idx) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          box.classList.add('drag-over');
+        });
+        box.addEventListener('dragleave', () => {
+          box.classList.remove('drag-over');
+        });
+        box.addEventListener('drop', (e) => {
+          e.preventDefault();
+          box.classList.remove('drag-over');
+          if (dragRefIdx === null || dragRefIdx === idx) return;
+          const tmp = REFS[dragRefIdx];
+          REFS[dragRefIdx] = REFS[idx];
+          REFS[idx] = tmp;
+          dragRefIdx = null;
+          renderAllRefBoxes();
+          saveState();
+        });
+
+        const rem = document.createElement('button');
+        rem.className = 'ref-remove';
+        rem.id = 'refRem' + idx;
+        rem.title = (idx >= 3 && !item) ? 'Bu slotu sil' : 'Bu referansı kaldır';
+        rem.textContent = '×';
+        rem.style.display = (item || idx >= 3) ? 'inline-flex' : 'none';
+        rem.onclick = () => clearSingleRef(idx);
+
+        const lbl = document.createElement('div');
+        lbl.className = 'muted';
+        lbl.textContent = `Ref ${idx + 1} (<Picture ${idx + 1}>)`;
+
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.id = 'refFile' + idx;
+        inp.style.display = 'none';
+        inp.onchange = () => uploadRef(idx, inp);
+
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-ghost';
+        btn.textContent = 'Seç';
+        btn.onclick = () => inp.click();
+
+        const prev = document.createElement('div');
+        prev.id = 'refPrev' + idx;
+        if (item) {
+          const isActive = item.enabled !== false;
+          if (item.is_image && item.url) {
+            prev.innerHTML = `<img src="${item.url}" style="opacity:${isActive ? '1' : '0.4'}; transition:opacity 0.15s;" /><div class="ref-name">${item.name || ''}</div>`;
+          } else {
+            prev.innerHTML = `<div class="ref-name" style="opacity:${isActive ? '1' : '0.45'};">📎 ${item.name || item.path}</div>`;
+          }
+          const tog = document.createElement('button');
+          tog.className = 'btn';
+          tog.style.padding = '3px 10px';
+          tog.style.fontSize = '11px';
+          tog.style.marginTop = '4px';
+          if (isActive) {
+            tog.textContent = '● Aktif';
+            tog.style.background = 'rgba(34,197,94,0.22)';
+            tog.style.color = '#86efac';
+            tog.style.border = '1px solid rgba(34,197,94,0.55)';
+          } else {
+            tog.textContent = '○ Pasif';
+            tog.style.background = 'rgba(239,68,68,0.22)';
+            tog.style.color = '#fca5a5';
+            tog.style.border = '1px solid rgba(239,68,68,0.55)';
+          }
+          tog.onclick = () => toggleRefEnabled(idx);
+          prev.appendChild(tog);
+        }
+
+        box.appendChild(rem);
+        box.appendChild(lbl);
+        box.appendChild(inp);
+        box.appendChild(btn);
+        box.appendChild(prev);
+        grid.appendChild(box);
+      });
+    }
+
+    function addRefSlot() {
+      REFS.push(null);
+      renderAllRefBoxes();
+      saveState();
+    }
+
+    function renderRefBox(idx) {
+      renderAllRefBoxes();
+    }
+
+    function restoreState() {
+      let raw = null;
+      try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+      if (!raw) return false;
+      let s = null;
+      try { s = JSON.parse(raw); } catch (e) { return false; }
+      if (!s) return false;
+
+      isRestoring = true;
+      try {
+        if (s.checkpoint) {
+          const sel = document.getElementById('checkpoint');
+          if ([...sel.options].some(o => o.value === s.checkpoint)) sel.value = s.checkpoint;
+        }
+        if (Array.isArray(s.loras) && s.loras.length > 0) {
+          document.getElementById('loraList').innerHTML = '';
+          for (const l of s.loras) {
+            addLoraRow(l.path || '', l.strength || '1.0', l.mode || 'branch', l.enabled !== false);
+          }
+        }
+        if (typeof s.llmIdea === 'string') document.getElementById('llmIdea').value = s.llmIdea;
+        if (typeof s.llmInstructionEnabled === 'boolean') llmInstEnabled = s.llmInstructionEnabled;
+        if (typeof s.llmInstruction === 'string') {
+          document.getElementById('llmInstruction').value = s.llmInstruction;
+        }
+        updateLlmInstBadge();
+        if (typeof s.prompt === 'string') document.getElementById('prompt').value = s.prompt;
+        if (Array.isArray(s.refs) && s.refs.length >= 3) {
+          REFS = s.refs.map(r => r || null);
+        } else {
+          REFS = [null, null, null];
+        }
+        renderAllRefBoxes();
+        if (typeof s.first_frame === 'string') document.getElementById('firstFramePath').value = s.first_frame;
+        if (typeof s.last_frame === 'string') document.getElementById('lastFramePath').value = s.last_frame;
+
+        const fieldMap = ['size', 'frames', 'audio', 'seed', 'sampler', 'steps', 'cfg', 'shift', 'knots', 'vramBudget', 'ramBudget', 'quantDit', 'filename', 'previewQuality'];
+        for (const id of fieldMap) {
+          if (s[id] !== undefined && s[id] !== null) {
+            document.getElementById(id).value = s[id];
+          }
+        }
+        document.getElementById('previewQualityVal').textContent = '%' + document.getElementById('previewQuality').value;
+        document.querySelectorAll('#sizeChips .chip').forEach(c => {
+          c.classList.toggle('active', c.textContent.includes(document.getElementById('size').value));
+        });
+      } finally {
+        isRestoring = false;
+      }
+      return true;
+    }
+
+    async function loadModels(isInit = false) {
+      const res = await fetch('/api/models');
+      MODELS = await res.json();
+      const sel = document.getElementById('checkpoint');
+      const prev = sel.value;
+      sel.innerHTML = '';
+
+      const sortedCkpts = [...MODELS.checkpoints].sort((a, b) => {
+        const rank = (c) => {
+          if (c.compat === 'video_ok') return 0;
+          if (c.compat === 'image_ok') return 1;
+          if (c.compat === 'unsupported') return 2;
+          return 3;
+        };
+        return rank(a) - rank(b) || a.name.localeCompare(b.name);
+      });
+
+      for (const c of sortedCkpts) {
+        const opt = document.createElement('option');
+        opt.value = c.path;
+        if (c.compat === 'video_ok') {
+          opt.textContent = `🟢 [${c.compat_note}] ${c.label}`;
+          opt.style.color = '#4ade80';
+          opt.style.fontWeight = '600';
+        } else if (c.compat === 'image_ok') {
+          opt.textContent = `🖼️ [${c.compat_note}] ${c.label}`;
+          opt.style.color = '#93c5fd';
+        } else if (c.compat === 'unsupported') {
+          opt.textContent = `⚠️ [${c.compat_note}] ${c.label}`;
+          opt.style.color = '#fca5a5';
+        } else {
+          opt.textContent = c.label;
+          opt.style.color = '#94a3b8';
+        }
+        sel.appendChild(opt);
+      }
+      if (prev) {
+        sel.value = prev;
+      } else {
+        const pref = MODELS.checkpoints.find(c => c.name.toLowerCase().includes('sulphur3') && c.name.toLowerCase().includes('int8'))
+          || MODELS.checkpoints.find(c => c.name.toLowerCase().includes('singularity'));
+        if (pref) sel.value = pref.path;
+      }
+
+      const mmSel = document.getElementById('mmprojModel');
+      const prevMm = mmSel.value;
+      mmSel.innerHTML = '<option value="">-- mmproj yok (Sadece Metin) --</option>';
+      for (const mm of (MODELS.mmproj_models || [])) {
+        const opt = document.createElement('option');
+        opt.value = mm.path;
+        opt.textContent = mm.label;
+        mmSel.appendChild(opt);
+      }
+
+      const llmSel = document.getElementById('llmModel');
+      const prevLlm = llmSel.value;
+      llmSel.innerHTML = '';
+      for (const m of (MODELS.llm_models || [])) {
+        const opt = document.createElement('option');
+        opt.value = m.path;
+        opt.dataset.mmproj = m.mmproj || '';
+        opt.textContent = m.label;
+        llmSel.appendChild(opt);
+      }
+      if (prevLlm && !isInit && [...llmSel.options].some(o => o.value === prevLlm)) {
+        llmSel.value = prevLlm;
+      } else {
+        const prefLlm = (MODELS.llm_models || []).find(m => m.name.toLowerCase().includes('qwen3.5-4b-uncensored'))
+          || (MODELS.llm_models || []).find(m => m.name.toLowerCase().includes('qwen3.5-9b'));
+        if (prefLlm) llmSel.value = prefLlm.path;
+      }
+      llmSel.onchange = () => {
+        const opt = llmSel.options[llmSel.selectedIndex];
+        const autoMm = opt ? (opt.dataset.mmproj || '') : '';
+        mmSel.value = autoMm;
+      };
+      if (prevMm && !isInit && [...mmSel.options].some(o => o.value === prevMm)) {
+        mmSel.value = prevMm;
+      } else {
+        const opt = llmSel.options[llmSel.selectedIndex];
+        if (opt && opt.dataset.mmproj) {
+          mmSel.value = opt.dataset.mmproj;
+        } else {
+          const prefMm = (MODELS.mmproj_models || []).find(mm => mm.name.toLowerCase().includes('qwen3.5-4b-uncensored'));
+          if (prefMm) mmSel.value = prefMm.path;
+        }
+      }
+
+      if (isInit) {
+        const restored = restoreState();
+        if (!restored && document.getElementById('loraList').children.length === 0) {
+          const pika = MODELS.loras.find(l => l.name.toLowerCase() === 'pika_h3_flex_ref2va_v1_bf16.safetensors');
+          addLoraRow(pika ? pika.path : '', '1.0', 'branch');
+        }
+      } else if (document.getElementById('loraList').children.length === 0) {
+        const pika = MODELS.loras.find(l => l.name.toLowerCase() === 'pika_h3_flex_ref2va_v1_bf16.safetensors');
+        addLoraRow(pika ? pika.path : '', '1.0', 'branch');
+      }
+    }
+
+    function getRecommendedLoraStrength(l) {
+      if (!l) return '1.00';
+      const p = (l.rel + ' ' + l.path + ' ' + l.name).toLowerCase();
+      // Turbo / step-distill LoRAs -> always 1.00
+      if (p.includes('/turbo/') || p.includes('\\turbo\\') ||
+          /pika_h3_flex|dmad|dwd|lightx2v|hyperflow|pdmd|taomate|acc-8step|turbo/.test(p)) {
+        return '1.00';
+      }
+      // Specific tested MiniMax H3 Enhancers
+      if (p.includes('natural_face_speech')) return '0.70';
+      if (p.includes('h3-realism-people')) return '0.55';
+      if (p.includes('perfect skin')) return '0.45';
+      if (p.includes('facial-realism-closeup')) return '0.60';
+      if (p.includes('motion_booster') || p.includes('better_motion')) return '0.75';
+      if (p.includes('/enhancer/') || p.includes('\\enhancer\\') || p.includes('cinematic') || p.includes('seedream')) {
+        return '0.65';
+      }
+      // Uncon / motion / style LoRAs
+      if (p.includes('/uncon/') || p.includes('\\uncon\\')) {
+        return '0.80';
+      }
+      return '0.80';
+    }
+
+    function getLoraCategory(l) {
+      const p = (l.rel + ' ' + l.path + ' ' + l.name).toLowerCase();
+      if (p.includes('/turbo/') || p.includes('\\turbo\\') || l.name.toLowerCase().startsWith('pika_h3_flex')) {
+        return { rank: 0, icon: '🟢 ', color: '#4ade80' };
+      }
+      if (p.includes('/enhancer/') || p.includes('\\enhancer\\')) {
+        return { rank: 1, icon: '🟡 ', color: '#facc15' };
+      }
+      if (p.includes('/uncon/') || p.includes('\\uncon\\')) {
+        return { rank: 2, icon: '🔴 ', color: '#f87171' };
+      }
+      return { rank: 3, icon: '', color: '' };
+    }
+
+    const LAST_LORAS_KEY = 'tela_last_rendered_loras_v1';
+    function getLastRenderedLoras() {
+      try { return new Set(JSON.parse(localStorage.getItem(LAST_LORAS_KEY) || '[]')); } catch (e) { return new Set(); }
+    }
+
+    function getUsedLoraPaths(excludeSel = null) {
+      const used = new Set();
+      document.querySelectorAll('#loraList .lora-select').forEach(s => {
+        if (s !== excludeSel && s.value) used.add(s.value);
+      });
+      return used;
+    }
+
+    function styleLoraOption(opt, baseText, baseColor, isUsedOther, isPrevUsed) {
+      const cleanLabel = baseText.replace(/^(🟢|🟡|🔴)\s*/, '');
+      if (isUsedOther) {
+        opt.textContent = '⬜ [Kullanımda] ' + cleanLabel;
+        opt.style.color = '#ffffff';
+        opt.style.backgroundColor = '#1e293b';
+        opt.style.fontWeight = '700';
+      } else if (isPrevUsed) {
+        opt.textContent = '⬜ [Önceki] ' + cleanLabel;
+        opt.style.color = '#ffffff';
+        opt.style.backgroundColor = '#1e293b';
+        opt.style.fontWeight = '700';
+      } else {
+        opt.textContent = baseText;
+        opt.style.color = baseColor || '#edf2f7';
+        opt.style.backgroundColor = '#2b303a';
+        opt.style.fontWeight = baseColor ? '600' : '';
+      }
+    }
+
+    function refreshAllLoraHighlights() {
+      const prevLoras = getLastRenderedLoras();
+      document.querySelectorAll('#loraList .lora-select').forEach(sel => {
+        const usedElsewhere = getUsedLoraPaths(sel);
+        for (const opt of sel.options) {
+          if (!opt.value) continue;
+          const baseText = opt.dataset.baseText || opt.textContent;
+          const baseColor = opt.dataset.baseColor || '';
+          styleLoraOption(opt, baseText, baseColor, usedElsewhere.has(opt.value), prevLoras.has(opt.value));
+        }
+      });
+    }
+
+    function getLoraCategoryKey(l) {
+      const p = (l.rel + ' ' + l.path + ' ' + l.name).toLowerCase();
+      if (p.includes('/turbo/') || p.includes('\\turbo\\') || l.name.toLowerCase().startsWith('pika_h3_flex')) return 'turbo';
+      if (p.includes('/enhancer/') || p.includes('\\enhancer\\')) return 'enhancer';
+      if (p.includes('/uncon/') || p.includes('\\uncon\\')) return 'uncon';
+      return 'other';
+    }
+
+    function populateLoraSelect(sel, query = '', keepValue = '', catFilter = 'all') {
+      const q = (query || '').trim().toLowerCase();
+      const curVal = keepValue || sel.value;
+      const usedElsewhere = getUsedLoraPaths(sel);
+      const prevLoras = getLastRenderedLoras();
+      sel.innerHTML = '';
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.textContent = q ? `-- Eşleşenler ("${query}") --` : '-- LoRA Seçme --';
+      sel.appendChild(emptyOpt);
+
+      const sortedLoras = [...MODELS.loras].sort((a, b) => {
+        return (b.mtime || 0) - (a.mtime || 0) || a.label.localeCompare(b.label);
+      });
+
+      let matched = 0;
+      for (const l of sortedLoras) {
+        const cKey = getLoraCategoryKey(l);
+        if (catFilter && catFilter !== 'all' && cKey !== catFilter && l.path !== curVal) continue;
+        const hay = (l.label + ' ' + l.name + ' ' + l.rel).toLowerCase();
+        if (!q || hay.includes(q) || l.path === curVal) {
+          const cat = getLoraCategory(l);
+          const opt = document.createElement('option');
+          opt.value = l.path;
+          const baseText = cat.icon + l.label;
+          opt.dataset.baseText = baseText;
+          opt.dataset.baseColor = cat.color || '';
+          styleLoraOption(opt, baseText, cat.color || '', usedElsewhere.has(l.path), prevLoras.has(l.path));
+          sel.appendChild(opt);
+          matched++;
+        }
+      }
+      if (curVal && [...sel.options].some(o => o.value === curVal)) {
+        sel.value = curVal;
+      } else if (q && matched === 1 && sel.options.length > 1) {
+        sel.selectedIndex = 1;
+      }
+    }
+
+    function addLoraRow(selectedPath = '', strength = '1.0', mode = 'branch', enabled = true) {
+      const wrap = document.getElementById('loraList');
+      const div = document.createElement('div');
+      div.className = 'lora-row' + (enabled ? '' : ' lora-off');
+
+      const sw = document.createElement('button');
+      sw.type = 'button';
+      sw.className = 'btn lora-switch ' + (enabled ? 'on' : 'off');
+      sw.dataset.enabled = enabled ? '1' : '0';
+      sw.textContent = enabled ? 'ON' : 'OFF';
+      sw.title = 'LoRA Aktif / Pasif';
+      sw.onclick = () => {
+        const next = sw.dataset.enabled !== '1';
+        sw.dataset.enabled = next ? '1' : '0';
+        sw.textContent = next ? 'ON' : 'OFF';
+        sw.className = 'btn lora-switch ' + (next ? 'on' : 'off');
+        div.classList.toggle('lora-off', !next);
+        saveState();
+      };
+
+      const catSel = document.createElement('select');
+      catSel.className = 'lora-cat';
+      catSel.title = 'Bu satırda sadece seçtiğin renkteki LoRA listesini göster';
+      for (const [val, txt, col] of [
+        ['all', 'Tümü', '#edf2f7'],
+        ['turbo', '🟢 Turbo', '#4ade80'],
+        ['enhancer', '🟡 Enhancer', '#facc15'],
+        ['uncon', '🔴 uncon', '#f87171'],
+      ]) {
+        const o = document.createElement('option');
+        o.value = val;
+        o.textContent = txt;
+        o.style.color = col;
+        catSel.appendChild(o);
+      }
+      if (selectedPath) {
+        const initObj = MODELS.loras.find(l => l.path === selectedPath);
+        if (initObj) {
+          const k = getLoraCategoryKey(initObj);
+          if (k !== 'other') catSel.value = k;
+        }
+      }
+
+      const search = document.createElement('input');
+      search.type = 'text';
+      search.className = 'lora-search';
+      search.placeholder = '🔍 Ara...';
+
+      const sel = document.createElement('select');
+      sel.className = 'lora-select';
+      populateLoraSelect(sel, '', selectedPath, catSel.value);
+
+      catSel.onchange = () => {
+        populateLoraSelect(sel, search.value, sel.value, catSel.value);
+      };
+
+      search.oninput = () => {
+        const beforeVal = sel.value;
+        populateLoraSelect(sel, search.value, sel.value, catSel.value);
+        if (sel.value && sel.value !== beforeVal) {
+          const found = MODELS.loras.find(l => l.path === sel.value);
+          str.value = getRecommendedLoraStrength(found);
+          refreshAllLoraHighlights();
+          saveState();
+        }
+      };
+
+      const str = document.createElement('input');
+      str.type = 'number';
+      str.className = 'lora-strength';
+      str.step = '0.05';
+      str.min = '0';
+      str.max = '2';
+      str.value = strength;
+
+      const m = document.createElement('select');
+      m.className = 'lora-mode';
+      for (const [optVal, optLbl] of [['branch', 'branch (Önerilen)'], ['fold', 'fold (INT8)'], ['ref', 'ref (CodecOPSD)']]) {
+        const o = document.createElement('option');
+        o.value = optVal;
+        o.textContent = optLbl;
+        m.appendChild(o);
+      }
+      m.value = mode || 'branch';
+
+      const del = document.createElement('button');
+      del.className = 'btn btn-danger';
+      del.style.padding = '7px';
+      del.textContent = '×';
+      del.onclick = () => { div.remove(); refreshAllLoraHighlights(); saveState(); };
+
+      sel.onchange = () => {
+        if (sel.value) {
+          const found = MODELS.loras.find(l => l.path === sel.value);
+          str.value = getRecommendedLoraStrength(found);
+        }
+        refreshAllLoraHighlights();
+        saveState();
+      };
+      str.oninput = saveState;
+      m.onchange = saveState;
+
+      div.appendChild(sw);
+      div.appendChild(catSel);
+      div.appendChild(search);
+      div.appendChild(sel);
+      div.appendChild(str);
+      div.appendChild(m);
+      div.appendChild(del);
+      wrap.appendChild(div);
+      refreshAllLoraHighlights();
+      saveState();
+    }
+
+    function applyPreset(name, btn) {
+      document.querySelectorAll('#presetChips .chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const loraList = document.getElementById('loraList');
+      loraList.innerHTML = '';
+
+      if (name === 'pika') {
+        document.getElementById('sampler').value = 'lcm';
+        document.getElementById('knots').value = '1.0,0.972973,0.923077,0.8,0.571429,0.333333,0.0';
+        document.getElementById('steps').value = '';
+        document.getElementById('cfg').value = '';
+        document.getElementById('shift').value = '';
+        document.getElementById('frames').value = 124;
+        const pika = MODELS.loras.find(l => l.name.toLowerCase() === 'pika_h3_flex_ref2va_v1_bf16.safetensors');
+        addLoraRow(pika ? pika.path : '', '1.0', 'branch');
+      } else if (name === 'dmad') {
+        document.getElementById('sampler').value = 'euler';
+        document.getElementById('knots').value = '';
+        document.getElementById('steps').value = '4';
+        document.getElementById('cfg').value = '1.0';
+        document.getElementById('shift').value = '6/3';
+        document.getElementById('frames').value = 124;
+        const dmad = MODELS.loras.find(l => l.name.toLowerCase().includes('dmad_minimax_h3_4step'));
+        addLoraRow(dmad ? dmad.path : '', '1.0', 'branch');
+      } else if (name === 'dwd') {
+        document.getElementById('sampler').value = 'piflow';
+        document.getElementById('knots').value = '';
+        document.getElementById('steps').value = '4';
+        document.getElementById('cfg').value = '1.0';
+        document.getElementById('shift').value = '12/3';
+        document.getElementById('frames').value = 124;
+        const dwd = MODELS.loras.find(l => l.name.toLowerCase().includes('pi_h3_4step_dwd'));
+        addLoraRow(dwd ? dwd.path : '', '1.0', 'branch');
+      } else if (name === 'still') {
+        document.getElementById('sampler').value = 'euler';
+        document.getElementById('knots').value = '';
+        document.getElementById('steps').value = '20';
+        document.getElementById('cfg').value = '1.0';
+        document.getElementById('shift').value = '3/3';
+        document.getElementById('frames').value = 1;
+      }
+      saveState();
+    }
+
+    function setSize(s, btn) {
+      document.getElementById('size').value = s;
+      if (btn) {
+        document.querySelectorAll('#sizeChips .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      saveState();
+    }
+    function setFrames(f) { document.getElementById('frames').value = f; saveState(); }
+
+    function clearPrompt() {
+      const el = document.getElementById('prompt');
+      el.value = '';
+      el.focus();
+      saveState();
+    }
+
+    async function clearAndPastePrompt() {
+      const el = document.getElementById('prompt');
+      try {
+        const text = await navigator.clipboard.readText();
+        el.value = text;
+        el.focus();
+        saveState();
+      } catch (e) {
+        el.value = '';
+        el.focus();
+        saveState();
+        alert('Tarayıcı pano izni vermedi. Kutu temizlendi, şimdi Ctrl+V ile yapıştırabilirsin.');
+      }
+    }
+
+    let llmInstEnabled = true;
+
+    function toggleLlmInstEnabled() {
+      llmInstEnabled = !llmInstEnabled;
+      updateLlmInstBadge();
+      saveState();
+    }
+
+    function updateLlmInstBadge() {
+      const val = (document.getElementById('llmInstruction').value || '').trim();
+      const btn = document.getElementById('llmInstToggleBtn');
+      const sw = document.getElementById('llmInstEnableBtn');
+      const ta = document.getElementById('llmInstruction');
+      if (sw) {
+        sw.textContent = llmInstEnabled ? 'ON' : 'OFF';
+        sw.className = 'btn lora-switch ' + (llmInstEnabled ? 'on' : 'off');
+      }
+      if (ta) {
+        ta.style.opacity = llmInstEnabled ? '1' : '0.45';
+      }
+      if (!val) {
+        btn.textContent = '⚙️ Talimat (Boş)';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      } else if (llmInstEnabled) {
+        btn.textContent = '⚙️ Talimat: AÇIK';
+        btn.style.borderColor = 'rgba(34,197,94,0.65)';
+        btn.style.color = '#86efac';
+      } else {
+        btn.textContent = '⚙️ Talimat: KAPALI';
+        btn.style.borderColor = 'rgba(239,68,68,0.55)';
+        btn.style.color = '#fca5a5';
+      }
+    }
+
+    function toggleLlmInst() {
+      const box = document.getElementById('llmInstBox');
+      box.style.display = (box.style.display === 'none') ? 'block' : 'none';
+    }
+
+    let apPollTimer = null;
+    async function pollAutoPromptStatus() {
+      try {
+        const res = await fetch('/api/auto-prompt-status');
+        const s = await res.json();
+        const box = document.getElementById('apStatusBox');
+        box.style.display = 'block';
+        document.getElementById('apPhaseText').textContent = s.phase || 'İşleniyor...';
+        document.getElementById('apElapsedText').textContent = (s.elapsed || 0).toFixed(1) + ' sn';
+        document.getElementById('apProgressBar').style.width = (s.progress || 10) + '%';
+        if (!s.running && apPollTimer) {
+          clearInterval(apPollTimer);
+          apPollTimer = null;
+        }
+      } catch (e) {}
+    }
+
+    async function cancelAutoPrompt() {
+      await fetch('/api/auto-prompt-cancel', { method: 'POST', body: '{}' }).catch(() => {});
+    }
+
+    async function runAutoPrompt() {
+      const btn = document.getElementById('autoPromptBtn');
+      const cancelBtn = document.getElementById('autoPromptCancelBtn');
+      const ideaEl = document.getElementById('llmIdea');
+      const promptEl = document.getElementById('prompt');
+      const idea = ideaEl.value.trim();
+      if (!idea) return alert('Önce yukarıdaki "LLM Kısa Fikir Alanı" kutusuna kısa fikrini yaz.');
+      const llmSel = document.getElementById('llmModel');
+      const modelPath = llmSel.value;
+      if (!modelPath) return alert('Yerel GGUF LLM modeli bulunamadı.');
+      const mmproj = document.getElementById('mmprojModel').value || '';
+      const mode = document.getElementById('autoPromptMode').value;
+      const frames = parseInt(document.getElementById('frames').value, 10) || 124;
+      const duration = Math.max(3, Math.round(frames / 24));
+      const activeRefs = REFS.filter(r => r && r.enabled !== false);
+
+      btn.disabled = true;
+      cancelBtn.style.display = 'inline-flex';
+      const oldTxt = btn.textContent;
+      btn.textContent = '⏳ LLM Yazıyor...';
+      document.getElementById('apStatusBox').style.display = 'block';
+      document.getElementById('apPhaseText').textContent = '🔄 Başlatılıyor...';
+      document.getElementById('apProgressBar').style.width = '8%';
+      if (apPollTimer) clearInterval(apPollTimer);
+      apPollTimer = setInterval(pollAutoPromptStatus, 500);
+
+      try {
+        const res = await fetch('/api/auto-prompt', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model_path: modelPath,
+            mmproj,
+            idea,
+            mode,
+            duration,
+            refs: activeRefs,
+            custom_inst: llmInstEnabled ? (document.getElementById('llmInstruction').value || '').trim() : '',
+          })
+        });
+        const data = await res.json();
+        await pollAutoPromptStatus();
+        if (!res.ok) {
+          document.getElementById('apPhaseText').textContent = '❌ ' + (data.error || 'Oto Prompt hatası');
+          document.getElementById('apProgressBar').style.width = '0%';
+          return;
+        }
+        promptEl.value = data.prompt;
+        saveState();
+        btn.textContent = `✅ Hazır (${data.elapsed} sn)`;
+        setTimeout(() => { btn.textContent = oldTxt; }, 2500);
+      } catch (e) {
+        document.getElementById('apPhaseText').textContent = '❌ Bağlantı hatası: ' + e.message;
+        btn.textContent = oldTxt;
+      } finally {
+        btn.disabled = false;
+        cancelBtn.style.display = 'none';
+        if (apPollTimer) { clearInterval(apPollTimer); apPollTimer = null; }
+      }
+    }
+
+    function fillRef2VASemplate() {
+      document.getElementById('prompt').value =
+`subject_definitions:
+<Subject 1> is the person shown in <Picture 1>.
+
+summary:
+[reference generation] A cinematic 5-second scene featuring <Subject 1> in a cozy dimly lit Istanbul cafe at night.
+
+retention_analysis:
+fully_preserved - <Subject 1>'s face, hair, clothing, and identity are preserved throughout the clip.
+
+detailed_description:
+[Shot 1] Medium close-up of <Subject 1> (S1) sitting by a rain-streaked window, looking toward the camera with a warm subtle smile, saying: <d>[Turkish] Bugün her şey değişecek.</d>
+[Shot 2] At 00:02.600, the camera gently pushes in as <Subject 1> (S1) lifts a steaming coffee cup and glances outside at the glowing city lights.
+
+overall_soundscape:
+Soft rain pattering against glass, distant cafe murmur, gentle ceramic clink.
+
+non_diegetic_music:
+Warm, subtle acoustic piano underscore.`;
+      saveState();
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadRef(idx, input) {
+      const file = input.files[0];
+      if (!file) return;
+      const b64 = await fileToBase64(file);
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: file.name, data: b64 })
+      });
+      const data = await res.json();
+      if (data.error) return alert(data.error);
+      const isImg = file.type.startsWith('image/');
+      REFS[idx] = { path: data.path, size: isImg ? '0.92mp' : '', url: data.url, name: data.name, is_image: isImg };
+      renderRefBox(idx);
+      saveState();
+    }
+
+    function toggleRefEnabled(idx) {
+      if (!REFS[idx]) return;
+      REFS[idx].enabled = REFS[idx].enabled === false ? true : false;
+      renderAllRefBoxes();
+      saveState();
+    }
+
+    function clearSingleRef(idx) {
+      if (idx >= 3 && !REFS[idx]) {
+        REFS.splice(idx, 1);
+      } else {
+        REFS[idx] = null;
+      }
+      renderAllRefBoxes();
+      saveState();
+    }
+
+    async function uploadFrame(targetId, input) {
+      const file = input.files[0];
+      if (!file) return;
+      const b64 = await fileToBase64(file);
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: file.name, data: b64 })
+      });
+      const data = await res.json();
+      if (data.error) return alert(data.error);
+      document.getElementById(targetId).value = data.path;
+      saveState();
+    }
+
+    function clearFrame(targetId, fileId) {
+      document.getElementById(targetId).value = '';
+      document.getElementById(fileId).value = '';
+      saveState();
+    }
+
+    function clearRefs() {
+      REFS = [null, null, null];
+      renderAllRefBoxes();
+      document.getElementById('firstFramePath').value = '';
+      document.getElementById('lastFramePath').value = '';
+      saveState();
+    }
+
+    let warmMode = false;
+    function toggleWarmMode(forceVal = null) {
+      warmMode = forceVal !== null ? forceVal : !warmMode;
+      const btn = document.getElementById('warmModeBtn');
+      const freeBtn = document.getElementById('warmFreeBtn');
+      btn.textContent = warmMode ? '🔥 Sıcak Motor: AÇIK' : '🔥 Sıcak Motor: Kapalı';
+      btn.style.borderColor = warmMode ? '#f59e0b' : '';
+      btn.style.color = warmMode ? '#fcd34d' : '';
+      freeBtn.style.display = warmMode ? 'inline-flex' : 'none';
+      if (!warmMode && forceVal === null) {
+        fetch('/api/warm/stop', { method: 'POST', body: '{}' }).catch(() => {});
+      }
+      try { localStorage.setItem('tela_warm_mode', warmMode ? '1' : '0'); } catch (e) {}
+    }
+
+    async function freeWarmVram() {
+      const res = await fetch('/api/warm/free', { method: 'POST', body: '{}' });
+      const data = await res.json();
+      alert(data.ok ? data.msg : (data.error || 'Sıcak motor aktif değil.'));
+    }
+
+    const CUSTOM_PRESETS_KEY = 'tela_custom_presets_v1';
+    function getCustomPresets() {
+      try { return JSON.parse(localStorage.getItem(CUSTOM_PRESETS_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function renderCustomPresets() {
+      const wrap = document.getElementById('customPresetChips');
+      const list = getCustomPresets();
+      if (!list.length) { wrap.style.display = 'none'; wrap.innerHTML = ''; return; }
+      wrap.style.display = 'flex';
+      wrap.innerHTML = '';
+      list.forEach((p, idx) => {
+        const span = document.createElement('span');
+        span.className = 'chip';
+        span.style.display = 'inline-flex';
+        span.style.alignItems = 'center';
+        span.style.gap = '6px';
+        span.innerHTML = `<span>⭐ ${p.name}</span>`;
+        span.onclick = () => applyCustomPreset(p);
+        const del = document.createElement('b');
+        del.textContent = '×';
+        del.style.color = '#fca5a5';
+        del.style.cursor = 'pointer';
+        del.title = 'Tarifi sil';
+        del.onclick = (e) => {
+          e.stopPropagation();
+          const cur = getCustomPresets();
+          cur.splice(idx, 1);
+          localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(cur));
+          renderCustomPresets();
+        };
+        span.appendChild(del);
+        wrap.appendChild(span);
+      });
+    }
+    function saveCustomPreset() {
+      const name = prompt('Bu tarifin adı ne olsun? (Örn: Benim Ref2VA Setim)');
+      if (!name || !name.trim()) return;
+      const loras = [];
+      document.querySelectorAll('#loraList .lora-row').forEach(row => {
+        const sel = row.querySelector('.lora-select');
+        const str = row.querySelector('.lora-strength');
+        const mod = row.querySelector('.lora-mode');
+        const sw = row.querySelector('.lora-switch');
+        const isOn = sw ? sw.dataset.enabled !== '0' : true;
+        if (sel && sel.value && isOn) loras.push({ path: sel.value, strength: str.value, mode: mod.value });
+      });
+      const preset = {
+        name: name.trim(),
+        checkpoint: document.getElementById('checkpoint').value,
+        loras,
+        size: document.getElementById('size').value,
+        frames: document.getElementById('frames').value,
+        audio: document.getElementById('audio').value,
+        sampler: document.getElementById('sampler').value,
+        steps: document.getElementById('steps').value,
+        cfg: document.getElementById('cfg').value,
+        shift: document.getElementById('shift').value,
+        knots: document.getElementById('knots').value,
+        vramBudget: document.getElementById('vramBudget').value,
+        ramBudget: document.getElementById('ramBudget').value,
+        quantDit: document.getElementById('quantDit').value,
+      };
+      const list = getCustomPresets();
+      list.push(preset);
+      localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(list));
+      renderCustomPresets();
+    }
+    function applyCustomPreset(p) {
+      if (p.checkpoint) document.getElementById('checkpoint').value = p.checkpoint;
+      document.getElementById('loraList').innerHTML = '';
+      if (p.loras && p.loras.length) {
+        for (const l of p.loras) addLoraRow(l.path, l.strength, l.mode || 'branch');
+      } else {
+        addLoraRow('', '1.0', 'branch');
+      }
+      for (const id of ['size', 'frames', 'audio', 'sampler', 'steps', 'cfg', 'shift', 'knots', 'vramBudget', 'ramBudget', 'quantDit']) {
+        if (p[id] !== undefined) document.getElementById(id).value = p[id];
+      }
+      saveState();
+    }
+
+    async function startRender() {
+      const loras = [];
+      document.querySelectorAll('#loraList .lora-row').forEach(row => {
+        const sel = row.querySelector('.lora-select');
+        const str = row.querySelector('.lora-strength');
+        const mod = row.querySelector('.lora-mode');
+        const sw = row.querySelector('.lora-switch');
+        const isOn = sw ? sw.dataset.enabled !== '0' : true;
+        if (sel && sel.value && isOn) loras.push({ path: sel.value, strength: str.value, mode: mod.value });
+      });
+
+      try {
+        localStorage.setItem(LAST_LORAS_KEY, JSON.stringify(loras.map(l => l.path)));
+        refreshAllLoraHighlights();
+      } catch (e) {}
+
+      const batch = Math.max(1, parseInt(document.getElementById('batchCount').value, 10) || 1);
+      const baseSeed = document.getElementById('seed').value;
+      const baseSeedNum = parseInt(baseSeed, 10);
+
+      for (let i = 0; i < batch; i++) {
+        const curSeed = (!isNaN(baseSeedNum) && baseSeedNum >= 0) ? String(baseSeedNum + i) : '-1';
+        const payload = {
+          checkpoint: document.getElementById('checkpoint').value,
+          loras,
+          prompt: document.getElementById('prompt').value,
+          size: document.getElementById('size').value,
+          frames: parseInt(document.getElementById('frames').value, 10) || 124,
+          audio: document.getElementById('audio').value,
+          seed: curSeed,
+          sampler: document.getElementById('sampler').value,
+          steps: document.getElementById('steps').value,
+          knots: document.getElementById('knots').value,
+          cfg: document.getElementById('cfg').value,
+          shift: document.getElementById('shift').value,
+          vram_budget: document.getElementById('vramBudget').value,
+          ram_budget: document.getElementById('ramBudget').value,
+          quant_dit: document.getElementById('quantDit').value,
+          filename: document.getElementById('filename').value,
+          refs: REFS.filter(r => r && r.enabled !== false),
+          first_frame: document.getElementById('firstFramePath').value,
+          last_frame: document.getElementById('lastFramePath').value,
+          warm_mode: warmMode,
+          preview_quality: parseInt(document.getElementById('previewQuality').value, 10) || 50,
+        };
+
+        const res = await fetch('/api/render', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || 'Hata oluştu');
+          return;
+        }
+      }
+      startPolling();
+    }
+
+    async function cancelRender() {
+      await fetch('/api/cancel', { method: 'POST', body: '{}' });
+    }
+
+    async function openOutputs() {
+      await fetch('/api/open-outputs', { method: 'POST', body: '{}' });
+    }
+
+    function showMedia(url, isVideo = true) {
+      const wrap = document.getElementById('playerWrap');
+      const dl = document.getElementById('downloadLink');
+      dl.href = url;
+      dl.style.display = 'inline';
+      if (isVideo) {
+        wrap.innerHTML = `<video src="${url}?t=${Date.now()}" controls loop playsinline preload="metadata"></video>`;
+      } else {
+        wrap.innerHTML = `<img src="${url}?t=${Date.now()}" />`;
+      }
+    }
+
+    let activeHistoryUrl = null;
+    let activeHistoryName = null;
+    let selectedForConcat = new Set();
+
+    async function loadActiveMeta() {
+      if (!activeHistoryName) return;
+      const res = await fetch('/api/output-meta?name=' + encodeURIComponent(activeHistoryName));
+      const m = await res.json();
+      if (!res.ok) return alert(m.error || 'Ayar bulunamadı.');
+      if (m.checkpoint) document.getElementById('checkpoint').value = m.checkpoint;
+      document.getElementById('loraList').innerHTML = '';
+      if (m.loras && m.loras.length) {
+        for (const l of m.loras) addLoraRow(l.path || '', l.strength || '1.0', l.mode || 'branch');
+      } else {
+        addLoraRow('', '1.0', 'branch');
+      }
+      if (m.size) document.getElementById('size').value = m.size;
+      if (m.frames) document.getElementById('frames').value = m.frames;
+      if (m.audio) document.getElementById('audio').value = m.audio;
+      if (m.seed !== undefined) document.getElementById('seed').value = m.seed;
+      if (m.sampler) document.getElementById('sampler').value = m.sampler;
+      document.getElementById('steps').value = m.steps || '';
+      document.getElementById('knots').value = m.knots || '';
+      document.getElementById('cfg').value = m.cfg || '';
+      document.getElementById('shift').value = m.shift || '';
+      if (m.vram_budget) document.getElementById('vramBudget').value = m.vram_budget;
+      if (m.ram_budget) document.getElementById('ramBudget').value = m.ram_budget;
+      if (m.quant_dit) document.getElementById('quantDit').value = m.quant_dit;
+      if (Array.isArray(m.refs) && m.refs.length) {
+        REFS = m.refs.concat([null, null, null]).slice(0, Math.max(3, m.refs.length));
+        renderAllRefBoxes();
+      }
+      document.getElementById('firstFramePath').value = m.first_frame || '';
+      document.getElementById('lastFramePath').value = m.last_frame || '';
+      saveState();
+      alert('✅ Model, LoRA ve çözünürlük ayarları yüklendi (mevcut prompt korundu): ' + activeHistoryName);
+    }
+
+    async function useLastFrame(target) {
+      if (!activeHistoryName) return;
+      const res = await fetch('/api/extract-last-frame', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: activeHistoryName })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Son kare alınamadı');
+      if (target === 'first') {
+        document.getElementById('firstFramePath').value = data.path;
+        toggleRefsBody(false);
+        saveState();
+        alert('✅ Son kare "İlk Kare (--first-frame)" alanına eklendi!');
+      } else {
+        REFS[0] = { path: data.path, size: '0.92mp', url: data.url, name: data.name, is_image: true };
+        renderAllRefBoxes();
+        toggleRefsBody(false);
+        saveState();
+        alert('✅ Son kare "Ref 1 (<Picture 1>)" alanına eklendi!');
+      }
+    }
+
+    async function clearOutputsList() {
+      if (!confirm('Listedeki tüm çıktılar D:\\tela\\outputs\\_arsiv klasörüne taşınarak liste temizlensin mi?')) return;
+      const res = await fetch('/api/outputs/clear', { method: 'POST', body: '{}' });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Liste temizlenemedi');
+      activeHistoryUrl = null;
+      activeHistoryName = null;
+      selectedForConcat.clear();
+      document.getElementById('historyTitle').textContent = '🎬 Geçmiş Çıktılar';
+      document.getElementById('historyDownload').style.display = 'none';
+      document.getElementById('metaLoadBtn').style.display = 'none';
+      document.getElementById('lastFrameFirstBtn').style.display = 'none';
+      document.getElementById('lastFrameRefBtn').style.display = 'none';
+      document.getElementById('historyPlayerWrap').innerHTML = '<span class="muted" style="padding:12px; text-align:center;">Soldaki listeden bir çıktı seçip izleyebilirsin</span>';
+      await loadOutputs();
+    }
+
+    async function mergeSelectedVideos() {
+      const names = [...selectedForConcat];
+      if (names.length < 2) return alert('Birleştirmek için listeden en az 2 video işaretle.');
+      const res = await fetch('/api/concat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ names })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Birleştirme başarısız');
+      selectedForConcat.clear();
+      await loadOutputs();
+      showHistoryMedia(data.url, true, data.name, null, false);
+      alert('🎞 Videolar birleştirildi: ' + data.name);
+    }
+
+    function toggleVlcDrawer() {
+      const drawer = document.getElementById('gallery');
+      drawer.classList.toggle('collapsed');
+      const open = !drawer.classList.contains('collapsed');
+      document.getElementById('vlcToggleBtn').textContent = open ? '☰ Liste' : '☰ Liste Aç';
+      try { localStorage.setItem('tela_vlc_drawer', open ? '1' : '0'); } catch (e) {}
+    }
+
+    function resizeVlcWin(delta) {
+      const card = document.getElementById('cardGallery');
+      if (card.classList.contains('floating-win')) {
+        resizeCardWin('cardGallery', 'tela_float_gallery', delta);
+      } else {
+        const body = document.getElementById('vlcBody');
+        const cur = body.getBoundingClientRect().height;
+        const next = Math.max(220, Math.min(800, Math.round(cur + delta)));
+        body.style.height = next + 'px';
+        try { localStorage.setItem('tela_vlc_h', String(next)); } catch (e) {}
+      }
+    }
+
+    function showHistoryMedia(url, isVideo = true, name = '', cardEl = null, hasMeta = false) {
+      activeHistoryUrl = url;
+      activeHistoryName = name;
+      const wrap = document.getElementById('historyPlayerWrap');
+      const title = document.getElementById('historyTitle');
+      const dl = document.getElementById('historyDownload');
+      title.textContent = (isVideo ? '🎬 ' : '🖼️ ') + name;
+      dl.href = url;
+      dl.style.display = 'inline';
+      document.getElementById('metaLoadBtn').style.display = hasMeta ? 'inline-flex' : 'none';
+      document.getElementById('lastFrameFirstBtn').style.display = isVideo ? 'inline-flex' : 'none';
+      document.getElementById('lastFrameRefBtn').style.display = isVideo ? 'inline-flex' : 'none';
+      if (isVideo) {
+        wrap.innerHTML = `<video src="${url}?t=${Date.now()}" controls autoplay loop playsinline></video>`;
+      } else {
+        wrap.innerHTML = `<img src="${url}?t=${Date.now()}" />`;
+      }
+      document.querySelectorAll('#gallery .vlc-item').forEach(el => el.classList.remove('active'));
+      if (cardEl) cardEl.classList.add('active');
+    }
+
+    async function loadOutputs() {
+      const res = await fetch('/api/outputs');
+      const data = await res.json();
+      const gal = document.getElementById('gallery');
+      gal.innerHTML = '';
+
+      const mergeBar = document.createElement('div');
+      mergeBar.style.display = 'flex';
+      mergeBar.style.justifyContent = 'space-between';
+      mergeBar.style.alignItems = 'center';
+      mergeBar.style.marginBottom = '4px';
+      mergeBar.innerHTML = `<span class="muted" style="font-size:10.5px;">Birleştirmek için işaretle</span>
+        <button class="btn btn-ghost win-btn" onclick="mergeSelectedVideos()">🎞 Birleştir</button>`;
+      gal.appendChild(mergeBar);
+
+      for (const item of data.outputs) {
+        const div = document.createElement('div');
+        div.className = 'vlc-item' + (activeHistoryUrl === item.url ? ' active' : '');
+        const thumbHtml = item.is_video
+          ? `<video src="${item.url}#t=0.5" muted preload="metadata" playsinline></video>`
+          : `<img src="${item.url}" loading="lazy" />`;
+        const chk = item.is_video
+          ? `<input type="checkbox" ${selectedForConcat.has(item.name) ? 'checked' : ''} style="width:14px;height:14px;flex:0 0 14px;" onclick="event.stopPropagation(); if(this.checked) selectedForConcat.add('${item.name}'); else selectedForConcat.delete('${item.name}');" />`
+          : '';
+        div.innerHTML = `
+          ${chk}
+          <div class="vlc-thumb">${thumbHtml}</div>
+          <div class="vlc-info">
+            <div class="vlc-name" title="${item.name}">${item.has_meta ? '📜 ' : ''}${item.name}</div>
+            <div class="vlc-meta">${item.size_mb} MB · ${item.mtime.slice(5, 16)}</div>
+          </div>`;
+        div.onclick = () => showHistoryMedia(item.url, item.is_video, item.name, div, item.has_meta);
+        gal.appendChild(div);
+      }
+    }
+
+    async function removeQueueItem(id) {
+      await fetch('/api/queue/remove', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      pollStatus();
+    }
+
+    async function clearQueue() {
+      await fetch('/api/queue/clear', { method: 'POST', body: '{}' });
+      pollStatus();
+    }
+
+    function renderQueueList(queue) {
+      const box = document.getElementById('queueBox');
+      if (!queue || queue.length === 0) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      box.style.display = 'flex';
+      let html = `<div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--muted);">
+        <span>⏳ Sırada ${queue.length} iş bekliyor</span>
+        <button class="btn btn-danger" style="padding:1px 7px; font-size:10.5px;" onclick="clearQueue()">Sırayı Temizle</button>
+      </div>`;
+      queue.forEach((q, idx) => {
+        html += `<div class="queue-item">
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${q.prompt_preview}">#${idx + 1} · ${q.output} (${q.size}, ${q.frames}f)</span>
+          <button class="btn btn-danger" style="padding:1px 6px; font-size:11px;" onclick="removeQueueItem(${q.id})">×</button>
+        </div>`;
+      });
+      box.innerHTML = html;
+    }
+
+    let lastOutputShown = null;
+    let lastPreviewSeq = 0;
+    let lastJobName = null;
+    async function pollStatus() {
+      const res = await fetch('/api/status');
+      const s = await res.json();
+
+      const qLen = s.queue_len || 0;
+      const pill = document.getElementById('statusPill');
+      pill.className = 'status-pill ' + s.status;
+      pill.textContent = s.running
+        ? (qLen > 0 ? `Üretiliyor (+${qLen} sırada)` : 'Üretiliyor...')
+        : (s.status === 'done' ? 'Tamamlandı' : (s.status === 'error' ? 'Hata' : 'Hazır'));
+
+      const rBtn = document.getElementById('renderBtn');
+      rBtn.disabled = false;
+      rBtn.textContent = s.running
+        ? (qLen > 0 ? `➕ SIRAYA EKLE (Sırada: ${qLen})` : '➕ SIRAYA EKLE')
+        : '▶ ÜRETİMİ BAŞLAT';
+
+      document.getElementById('cancelBtn').style.display = s.running ? 'inline-flex' : 'none';
+      document.getElementById('elapsedText').textContent = (s.elapsed || 0).toFixed(1) + ' sn';
+      document.getElementById('phaseText').textContent = s.phase || 'Bekliyor...';
+      document.getElementById('speedText').textContent = s.speed ? ('⚡ ' + s.speed) : '';
+      document.getElementById('vramText').textContent = s.vram ? ('VRAM: ' + s.vram) : '';
+
+      let pct = 0;
+      if (s.status === 'done') pct = 100;
+      else if (s.total_steps > 0) pct = Math.min(95, Math.round((s.step / s.total_steps) * 100));
+      else if (s.running) pct = 12;
+      document.getElementById('progressBar').style.width = pct + '%';
+
+      const logBox = document.getElementById('logBox');
+      if (s.logs && s.logs.length) {
+        logBox.textContent = s.logs.join('\n');
+        logBox.scrollTop = logBox.scrollHeight;
+      }
+      renderQueueList(s.queue || []);
+
+      if (s.running && s.current_job && s.current_job !== lastJobName) {
+        if (lastJobName !== null) {
+          loadOutputs();
+        }
+        lastJobName = s.current_job;
+        lastPreviewSeq = 0;
+        document.getElementById('previewTitle').textContent = '⚡ Canlı Önizleme · ' + s.current_job;
+        document.getElementById('downloadLink').style.display = 'none';
+        document.getElementById('playerWrap').innerHTML = `<span class="muted" style="padding:10px; text-align:center;">⏳ Hazırlanıyor (${s.current_job})...</span>`;
+      }
+
+      if (s.running && s.preview_seq > 0 && s.preview_seq !== lastPreviewSeq) {
+        lastPreviewSeq = s.preview_seq;
+        const wrap = document.getElementById('playerWrap');
+        const title = document.getElementById('previewTitle');
+        title.textContent = 'Canlı Önizleme (' + (s.phase || 'işleniyor') + ')';
+        let img = wrap.querySelector('img.live-prev');
+        if (!img) {
+          wrap.innerHTML = `<img class="live-prev" style="width:100%; max-height:460px; object-fit:contain; image-rendering:auto;" />`;
+          img = wrap.querySelector('img.live-prev');
+        }
+        img.src = `/api/preview.png?job=${encodeURIComponent(s.current_job || '')}&seq=${s.preview_seq}&t=${Date.now()}`;
+      }
+
+      if (s.status === 'done' && s.output_file && s.output_file !== lastOutputShown) {
+        lastOutputShown = s.output_file;
+        lastJobName = null;
+        document.getElementById('previewTitle').textContent = 'Son Çıktı (Tamamlandı)';
+        const isVid = !s.output_file.toLowerCase().endsWith('.png');
+        showMedia(s.output_file, isVid);
+        loadOutputs();
+      }
+
+      if (!s.running && qLen === 0 && pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    function startPolling() {
+      if (!pollTimer) {
+        pollStatus();
+        pollTimer = setInterval(pollStatus, 500);
+      } else {
+        pollStatus();
+      }
+    }
+
+    ['checkpoint', 'llmIdea', 'prompt', 'size', 'frames', 'audio', 'seed', 'sampler', 'steps', 'cfg', 'shift', 'knots', 'vramBudget', 'ramBudget', 'quantDit', 'filename'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', saveState);
+        el.addEventListener('change', saveState);
+      }
+    });
+
+    function toggleLiveDrawer() {
+      const drawer = document.getElementById('liveDrawer');
+      const div = document.getElementById('splitDivider');
+      drawer.classList.toggle('collapsed');
+      const open = !drawer.classList.contains('collapsed');
+      div.style.display = open ? 'flex' : 'none';
+      document.getElementById('liveToggleBtn').textContent = open ? '☰ Durum' : '☰ Durum Aç';
+      try { localStorage.setItem('tela_live_drawer', open ? '1' : '0'); } catch (e) {}
+    }
+
+    function resizeLiveWin(delta) {
+      const card = document.getElementById('cardLive');
+      if (card.classList.contains('floating-win')) {
+        resizeCardWin('cardLive', 'tela_float_prev', delta);
+      } else {
+        const body = document.getElementById('liveBody');
+        const cur = body.getBoundingClientRect().height;
+        const next = Math.max(210, Math.min(800, Math.round(cur + delta)));
+        body.style.height = next + 'px';
+        try { localStorage.setItem('tela_split_top_h', String(next)); } catch (e) {}
+      }
+    }
+
+    (function initSplitters() {
+      const container = document.getElementById('liveBody');
+      const left = document.getElementById('liveDrawer');
+      const divider = document.getElementById('splitDivider');
+
+      try {
+        const savedH = localStorage.getItem('tela_split_top_h');
+        if (savedH) container.style.height = savedH + 'px';
+        const savedRatio = localStorage.getItem('tela_split_ratio');
+        if (savedRatio) {
+          const pct = parseFloat(savedRatio);
+          if (pct >= 20 && pct <= 75) {
+            left.style.flex = `0 0 ${pct}%`;
+            left.style.width = `${pct}%`;
+          }
+        }
+        const savedLiveDrawer = localStorage.getItem('tela_live_drawer');
+        if (savedLiveDrawer === '0') {
+          left.classList.add('collapsed');
+          divider.style.display = 'none';
+          document.getElementById('liveToggleBtn').textContent = '☰ Durum Aç';
+        }
+        const savedVlcH = localStorage.getItem('tela_vlc_h');
+        if (savedVlcH) document.getElementById('vlcBody').style.height = savedVlcH + 'px';
+        const savedDrawer = localStorage.getItem('tela_vlc_drawer');
+        if (savedDrawer === '0') {
+          document.getElementById('gallery').classList.add('collapsed');
+          document.getElementById('vlcToggleBtn').textContent = '☰ Liste Aç';
+        }
+      } catch (e) {}
+
+      let dragging = false;
+      divider.addEventListener('mousedown', (e) => {
+        dragging = true;
+        divider.classList.add('dragging');
+        e.preventDefault();
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const rect = container.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const pct = Math.max(20, Math.min(75, (x / rect.width) * 100));
+        left.style.flex = `0 0 ${pct.toFixed(1)}%`;
+        left.style.width = `${pct.toFixed(1)}%`;
+        try { localStorage.setItem('tela_split_ratio', pct.toFixed(1)); } catch (err) {}
+      });
+      window.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        divider.classList.remove('dragging');
+      });
+    })();
+
+    function saveFloatGeom(elId, storeKey) {
+      const el = document.getElementById(elId);
+      const isF = el.classList.contains('floating-win');
+      const rect = el.getBoundingClientRect();
+      try {
+        localStorage.setItem(storeKey, JSON.stringify({
+          floating: isF,
+          left: Math.round(rect.left),
+          top: Math.round(rect.top),
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+        }));
+      } catch (e) {}
+    }
+
+    let topZ = 100;
+    function toggleFloat(elId, btnId, storeKey, forceState = null) {
+      const el = document.getElementById(elId);
+      const btn = document.getElementById(btnId);
+      const wantFloat = forceState !== null ? forceState : !el.classList.contains('floating-win');
+
+      if (wantFloat) {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(storeKey) || 'null'); } catch (e) {}
+        const defW = elId === 'colControls' ? 680 : 460;
+        const defH = elId === 'colControls' ? Math.min(820, window.innerHeight - 90) : 380;
+        const w = (saved && saved.width >= 240) ? saved.width : defW;
+        const h = (saved && saved.height >= 200) ? saved.height : defH;
+        const left = (saved && typeof saved.left === 'number') ? Math.max(10, Math.min(window.innerWidth - 180, saved.left)) : (elId === 'colControls' ? 24 : window.innerWidth - w - 30);
+        const top = (saved && typeof saved.top === 'number') ? Math.max(10, Math.min(window.innerHeight - 120, saved.top)) : 70;
+        el.classList.add('floating-win');
+        el.style.width = w + 'px';
+        el.style.height = h + 'px';
+        el.style.left = left + 'px';
+        el.style.top = top + 'px';
+        el.style.zIndex = ++topZ;
+        btn.textContent = elId === 'colControls' ? '↙ 1-4 Yerine Al' : '↙ Yerine Al';
+        if (elId === 'colControls') document.getElementById('mainDivider').style.display = 'none';
+      } else {
+        el.classList.remove('floating-win');
+        el.style.width = '';
+        el.style.height = '';
+        el.style.left = '';
+        el.style.top = '';
+        el.style.zIndex = '';
+        btn.textContent = elId === 'colControls' ? '↗ 1-4 Komple Taşı' : '↗ Taşı';
+        if (elId === 'colControls') document.getElementById('mainDivider').style.display = 'flex';
+      }
+      if (typeof updateSplitDividerVisibility === 'function') updateSplitDividerVisibility();
+      saveFloatGeom(elId, storeKey);
+    }
+
+    function resizePreviewWin(delta) {
+      const el = document.getElementById('splitRight');
+      if (el.classList.contains('floating-win')) {
+        const r = el.getBoundingClientRect();
+        el.style.width = Math.max(240, Math.min(window.innerWidth - 40, Math.round(r.width + delta * 1.35))) + 'px';
+        el.style.height = Math.max(200, Math.min(window.innerHeight - 40, Math.round(r.height + delta))) + 'px';
+        saveFloatGeom('splitRight', 'tela_float_prev');
+      } else {
+        resizeSplitTop(delta);
+      }
+    }
+
+    function resizeHistoryWin(delta) {
+      const el = document.getElementById('historySection');
+      if (el.classList.contains('floating-win')) {
+        const r = el.getBoundingClientRect();
+        el.style.width = Math.max(240, Math.min(window.innerWidth - 40, Math.round(r.width + delta * 1.35))) + 'px';
+        el.style.height = Math.max(200, Math.min(window.innerHeight - 40, Math.round(r.height + delta))) + 'px';
+        saveFloatGeom('historySection', 'tela_float_hist');
+      } else {
+        resizeHistoryBox(delta);
+      }
+    }
+
+    function makeDraggable(elId, handleId, storeKey) {
+      const el = document.getElementById(elId);
+      const handle = document.getElementById(handleId);
+      let drag = false, startX = 0, startY = 0, origL = 0, origT = 0;
+
+      el.addEventListener('mousedown', () => {
+        if (el.classList.contains('floating-win')) el.style.zIndex = ++topZ;
+      });
+
+      handle.addEventListener('mousedown', (e) => {
+        if (document.body.classList.contains('layout-locked')) return;
+        if (e.target.closest('button, a, input, select, label')) return;
+        if (!el.classList.contains('floating-win')) return;
+        drag = true;
+        const r = el.getBoundingClientRect();
+        startX = e.clientX; startY = e.clientY;
+        origL = r.left; origT = r.top;
+        el.style.zIndex = ++topZ;
+        e.preventDefault();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!drag) return;
+        const nx = Math.max(0, Math.min(window.innerWidth - 120, origL + (e.clientX - startX)));
+        const ny = Math.max(0, Math.min(window.innerHeight - 60, origT + (e.clientY - startY)));
+        el.style.left = nx + 'px';
+        el.style.top = ny + 'px';
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (drag) {
+          drag = false;
+          saveFloatGeom(elId, storeKey);
+        } else if (el.classList.contains('floating-win')) {
+          saveFloatGeom(elId, storeKey);
+        }
+      });
+    }
+
+    const ALL_FLOATABLES = [
+      ['colControls', 'handleModel', 'floatColCtrlBtn', 'tela_float_colctrl'],
+      ['cardModel', 'handleModel', 'floatModelBtn', 'tela_float_model'],
+      ['cardPrompt', 'handlePrompt', 'floatPromptBtn', 'tela_float_prompt'],
+      ['cardRefs', 'handleRefs', 'floatRefsBtn', 'tela_float_refs'],
+      ['cardSettings', 'handleSettings', 'floatSettingsBtn', 'tela_float_settings'],
+      ['cardLive', 'previewDragHandle', 'floatPreviewBtn', 'tela_float_prev'],
+      ['cardGallery', 'handleGallery', 'floatGalleryBtn', 'tela_float_gallery'],
+    ];
+
+    function updateSplitDividerVisibility() {}
+
+    function resizeCardWin(elId, storeKey, delta) {
+      const el = document.getElementById(elId);
+      if (el.classList.contains('floating-win')) {
+        const r = el.getBoundingClientRect();
+        el.style.width = Math.max(240, Math.min(window.innerWidth - 30, Math.round(r.width + delta * 1.35))) + 'px';
+        el.style.height = Math.max(180, Math.min(window.innerHeight - 30, Math.round(r.height + delta))) + 'px';
+        saveFloatGeom(elId, storeKey);
+      } else if (elId === 'splitLeft' || elId === 'splitRight') {
+        resizeSplitTop(delta);
+      } else {
+        const r = el.getBoundingClientRect();
+        const nextH = Math.max(140, Math.min(900, Math.round(r.height + delta)));
+        el.style.minHeight = nextH + 'px';
+        if (elId === 'cardPrompt') {
+          const ta = document.getElementById('prompt');
+          ta.style.minHeight = Math.max(90, nextH - 70) + 'px';
+        }
+      }
+    }
+
+    function resetAllFloats() {
+      for (const [elId, , btnId, storeKey] of ALL_FLOATABLES) {
+        const el = document.getElementById(elId);
+        if (el && el.classList.contains('floating-win')) {
+          toggleFloat(elId, btnId, storeKey, false);
+        }
+        if (el) el.style.minHeight = '';
+        try { localStorage.removeItem(storeKey); } catch (e) {}
+      }
+      document.getElementById('prompt').style.minHeight = '';
+      updateSplitDividerVisibility();
+    }
+
+    for (const [elId, handleId, btnId, storeKey] of ALL_FLOATABLES) {
+      makeDraggable(elId, handleId, storeKey);
+      if (elId !== 'historySection') {
+        try {
+          const saved = JSON.parse(localStorage.getItem(storeKey) || 'null');
+          if (saved && saved.floating) toggleFloat(elId, btnId, storeKey, true);
+        } catch (e) {}
+      }
+    }
+    updateSplitDividerVisibility();
+
+    function toggleSwapCols(forceVal = null) {
+      const lay = document.getElementById('mainLayout');
+      const next = forceVal !== null ? forceVal : !lay.classList.contains('swapped');
+      lay.classList.toggle('swapped', next);
+      document.getElementById('swapColsBtn').textContent = next ? '⇄ 1-4 Sola Al' : '⇄ 1-4 Sağa Al';
+      try { localStorage.setItem('tela_cols_swapped', next ? '1' : '0'); } catch (e) {}
+    }
+
+    function toggleLockLayout(forceVal = null) {
+      const next = forceVal !== null ? forceVal : !document.body.classList.contains('layout-locked');
+      document.body.classList.toggle('layout-locked', next);
+      const btn = document.getElementById('lockLayoutBtn');
+      btn.textContent = next ? '🔒 Kilitli' : '🔓 Kilitle';
+      btn.style.borderColor = next ? 'var(--accent)' : '';
+      try { localStorage.setItem('tela_layout_locked', next ? '1' : '0'); } catch (e) {}
+    }
+
+    (function initMainSplitter() {
+      const layout = document.getElementById('mainLayout');
+      const colCtrl = document.getElementById('colControls');
+      const div = document.getElementById('mainDivider');
+
+      try {
+        if (localStorage.getItem('tela_cols_swapped') === '1') toggleSwapCols(true);
+        if (localStorage.getItem('tela_layout_locked') === '1') toggleLockLayout(true);
+        const savedMainPct = localStorage.getItem('tela_main_split');
+        if (savedMainPct) {
+          const p = parseFloat(savedMainPct);
+          if (p >= 15 && p <= 85) colCtrl.style.flex = `0 0 ${p}%`;
+        }
+      } catch (e) {}
+
+      let dragging = false;
+      div.addEventListener('mousedown', (e) => {
+        if (document.body.classList.contains('layout-locked')) return;
+        dragging = true;
+        div.classList.add('dragging');
+        e.preventDefault();
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const rect = layout.getBoundingClientRect();
+        const swapped = layout.classList.contains('swapped');
+        const dist = swapped ? (rect.right - e.clientX) : (e.clientX - rect.left);
+        const pct = Math.max(15, Math.min(85, (dist / rect.width) * 100));
+        colCtrl.style.flex = `0 0 ${pct.toFixed(1)}%`;
+        try { localStorage.setItem('tela_main_split', pct.toFixed(1)); } catch (err) {}
+      });
+      window.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        div.classList.remove('dragging');
+      });
+
+      // Grab empty space on "1. Hazır Tarif & Model" header: auto-float #colControls seamlessly and drag anywhere!
+      const modelHandle = document.getElementById('handleModel');
+      const cardModel = document.getElementById('cardModel');
+      let colDrag = false, colStartX = 0, colStartY = 0, colOrigL = 0, colOrigT = 0, colAutoFloated = false;
+
+      modelHandle.addEventListener('mousedown', (e) => {
+        if (document.body.classList.contains('layout-locked')) return;
+        if (cardModel.classList.contains('floating-win')) return;
+        if (colCtrl.classList.contains('floating-win')) return;
+        if (e.target.closest('button, a, input, select')) return;
+        colDrag = true;
+        colAutoFloated = false;
+        colStartX = e.clientX;
+        colStartY = e.clientY;
+        const r = colCtrl.getBoundingClientRect();
+        colOrigL = r.left;
+        colOrigT = r.top;
+        e.preventDefault();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!colDrag) return;
+        const dx = e.clientX - colStartX;
+        const dy = e.clientY - colStartY;
+        if (!colAutoFloated && Math.hypot(dx, dy) > 8) {
+          colAutoFloated = true;
+          const r = colCtrl.getBoundingClientRect();
+          colCtrl.classList.add('floating-win');
+          colCtrl.style.width = Math.round(r.width) + 'px';
+          colCtrl.style.height = Math.min(Math.round(r.height), window.innerHeight - 80) + 'px';
+          colCtrl.style.left = Math.round(r.left) + 'px';
+          colCtrl.style.top = Math.round(r.top) + 'px';
+          colCtrl.style.zIndex = ++topZ;
+          document.getElementById('floatColCtrlBtn').textContent = '↙ 1-4 Yerine Al';
+          document.getElementById('mainDivider').style.display = 'none';
+        }
+        if (colAutoFloated) {
+          const nx = Math.max(0, Math.min(window.innerWidth - 120, colOrigL + dx));
+          const ny = Math.max(0, Math.min(window.innerHeight - 60, colOrigT + dy));
+          colCtrl.style.left = nx + 'px';
+          colCtrl.style.top = ny + 'px';
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!colDrag) return;
+        colDrag = false;
+        if (colAutoFloated) {
+          saveFloatGeom('colControls', 'tela_float_colctrl');
+        }
+      });
+    })();
+
+    function toggleRefsBody(forceHidden = null) {
+      const body = document.getElementById('refsBody');
+      const btn = document.getElementById('toggleRefsBtn');
+      const hide = forceHidden !== null ? forceHidden : (body.style.display !== 'none');
+      body.style.display = hide ? 'none' : 'block';
+      btn.textContent = hide ? '▸ Göster' : '▾ Gizle';
+      try { localStorage.setItem('tela_refs_hidden', hide ? '1' : '0'); } catch (e) {}
+    }
+
+    try {
+      if (localStorage.getItem('tela_refs_hidden') === '1') toggleRefsBody(true);
+      if (localStorage.getItem('tela_warm_mode') === '1') toggleWarmMode(true);
+    } catch (e) {}
+
+    const I18N = {
+      en: {
+        langBtn: '🌐 TR',
+        statusReady: 'Ready',
+        openOutputs: '📁 Outputs',
+        reloadModels: '🔄 Refresh',
+        floatCol: '↗ Detach 1-4',
+        swapCols: '⇄ Swap L/R',
+        lock: '🔓 Lock',
+        reset: '↩ Reset',
+        hModel: '1. Presets & Model',
+        hPrompt: '2. Prompt',
+        hRefs: '3. Frames & References',
+        hSettings: '4. Video & Engine Settings',
+        autoPromptBtn: '✨ Auto H3 Prompt',
+        autoPromptCancelBtn: '⏹ Cancel',
+        metaLoadBtn: '↩ Settings',
+        promptPlaceholder: 'Write a short idea and click "✨ Auto H3 Prompt", or paste a full H3 prompt here...',
+        llmIdeaPlaceholder: 'e.g. ref 1 man and ref 2 woman walking down the street as ref 3 greets them',
+        llmInstPlaceholder: 'e.g. Write dialogue in English, use close-up camera, include LoRA trigger word...',
+        firstFramePlaceholder: 'Optional',
+        lastFramePlaceholder: 'Optional',
+        filenamePlaceholder: 'auto_timestamp.mp4',
+        logReady: 'Ready. Select a model and prompt, then click "START GENERATION".',
+      },
+      tr: {
+        langBtn: '🌐 EN',
+        statusReady: 'Hazır',
+        openOutputs: '📁 Çıktılar',
+        reloadModels: '🔄 Yenile',
+        floatCol: '↗ 1-4 Komple Taşı',
+        swapCols: '⇄ 1-4 Sağ/Sol',
+        lock: '🔓 Kilitle',
+        reset: '↩ Sıfırla',
+        hModel: '1. Hazır Tarif & Model',
+        hPrompt: '2. Prompt',
+        hRefs: '3. Kareler & Referanslar',
+        hSettings: '4. Video & Motor Ayarları',
+        autoPromptBtn: '✨ Oto H3 Prompt',
+        autoPromptCancelBtn: '⏹ İptal',
+        metaLoadBtn: '↩ Ayarlar',
+        promptPlaceholder: "Kısa fikrini yazıp '✨ Oto H3 Prompt' diyebilir ya da tam H3 promptunu buraya yapıştırabilirsin...",
+        llmIdeaPlaceholder: 'Örn: ref 1 adam ve ref 2 kadın yolda yürürken ref 3 gelir ve merhaba der',
+        llmInstPlaceholder: "Örn: Diyalogları hep Türkçe yaz, kamera yakın plan olsun, LoRA trigger kelimesi ekle...",
+        firstFramePlaceholder: 'Boş bırakılabilir',
+        lastFramePlaceholder: 'Boş bırakılabilir',
+        filenamePlaceholder: 'oto_tarih.mp4',
+        logReady: 'Hazır. Model ve prompt seçip "ÜRETİMİ BAŞLAT" butonuna bas.',
+      }
+    };
+
+    let currentLang = 'en';
+    try { currentLang = localStorage.getItem('tela_lang') || 'en'; } catch (e) {}
+
+    function applyLang(lang) {
+      currentLang = lang === 'tr' ? 'tr' : 'en';
+      document.documentElement.lang = currentLang;
+      try { localStorage.setItem('tela_lang', currentLang); } catch (e) {}
+      const t = I18N[currentLang];
+      const setText = (id, val) => { const el = document.getElementById(id); if (el && val) el.textContent = val; };
+      const setPh = (id, val) => { const el = document.getElementById(id); if (el && val) el.placeholder = val; };
+      const setHead = (id, val) => { const el = document.querySelector(`#${id} > span`); if (el && val) el.textContent = val; };
+      setText('langToggleBtn', t.langBtn);
+      setText('openOutputsBtn', t.openOutputs);
+      setText('reloadModelsBtn', t.reloadModels);
+      setText('floatColCtrlBtn', t.floatCol);
+      setText('swapColsBtn', t.swapCols);
+      if (!document.body.classList.contains('layout-locked')) setText('lockLayoutBtn', t.lock);
+      setText('resetFloatsBtn', t.reset);
+      setText('autoPromptBtn', t.autoPromptBtn);
+      setText('autoPromptCancelBtn', t.autoPromptCancelBtn);
+      setText('metaLoadBtn', t.metaLoadBtn);
+      setHead('handleModel', t.hModel);
+      setHead('handlePrompt', t.hPrompt);
+      setHead('handleRefs', t.hRefs);
+      setHead('handleSettings', t.hSettings);
+      setPh('prompt', t.promptPlaceholder);
+      setPh('llmIdea', t.llmIdeaPlaceholder);
+      setPh('llmInstruction', t.llmInstPlaceholder);
+      setPh('firstFramePath', t.firstFramePlaceholder);
+      setPh('lastFramePath', t.lastFramePlaceholder);
+      setPh('filename', t.filenamePlaceholder);
+      const pill = document.getElementById('statusPill');
+      if (pill && (pill.textContent === 'Hazır' || pill.textContent === 'Ready')) pill.textContent = t.statusReady;
+      const logBox = document.getElementById('logBox');
+      if (logBox && (logBox.textContent.startsWith('Hazır.') || logBox.textContent.startsWith('Ready.'))) logBox.textContent = t.logReady;
+    }
+
+    function toggleLang() {
+      applyLang(currentLang === 'en' ? 'tr' : 'en');
+    }
+
+    applyLang(currentLang);
+    renderCustomPresets();
+    renderAllRefBoxes();
+    loadModels(true);
+    loadOutputs();
+    pollStatus();
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# User uploads, generated outputs & spill cache
+uploads/
+outputs/
+spill/
+models/
+bin/
+
+# Model & media files (never commit weights or user media)
+*.safetensors
+*.gguf
+*.ckpt
+*.pt
+*.pth
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# Environment & Python cache
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
