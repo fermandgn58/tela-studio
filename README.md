@@ -4,6 +4,8 @@ A **zero-dependency, zero-VRAM-overhead** web studio for [`sfumato-ai/tela`](htt
 
 Built with **pure Python stdlib + a single HTML file** — no PyTorch, no Node.js, no extra GPU memory consumed by the UI.
 
+![Tela Studio 10s Demo](assets/demo.gif)
+
 ---
 
 ## Features

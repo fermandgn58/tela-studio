@@ -645,23 +645,23 @@
   </header>
 
   <div id="mainLayout" class="layout">
-    <!-- SOL KOLON: AYARLAR -->
+    <!-- LEFT COLUMN: CONTROLS -->
     <div id="colControls" class="col-controls">
       <div id="cardModel" class="card">
         <h2 id="handleModel" class="drag-handle">
-          <span>1. Hazır Tarif &amp; Model</span>
+          <span data-en="1. Presets &amp; Model" data-tr="1. Hazır Tarif &amp; Model">1. Presets &amp; Model</span>
           <div class="win-tools">
-            <button class="btn btn-ghost win-btn" title="Küçült" onclick="resizeCardWin('cardModel','tela_float_model',-60)">−</button>
-            <button class="btn btn-ghost win-btn" title="Büyüt" onclick="resizeCardWin('cardModel','tela_float_model',60)">+</button>
-            <button id="floatModelBtn" class="btn btn-ghost win-btn" onclick="toggleFloat('cardModel','floatModelBtn','tela_float_model')">↗ Taşı</button>
+            <button class="btn btn-ghost win-btn" title="Shrink" onclick="resizeCardWin('cardModel','tela_float_model',-60)">−</button>
+            <button class="btn btn-ghost win-btn" title="Expand" onclick="resizeCardWin('cardModel','tela_float_model',60)">+</button>
+            <button id="floatModelBtn" class="btn btn-ghost win-btn" data-en="↗ Detach" data-tr="↗ Taşı" onclick="toggleFloat('cardModel','floatModelBtn','tela_float_model')">↗ Detach</button>
           </div>
         </h2>
         <div class="chips" id="presetChips">
-          <button class="chip active" onclick="applyPreset('pika', this)">⚡ Pika 6-Step (Önerilen)</button>
+          <button class="chip active" data-en="⚡ Pika 6-Step (Recommended)" data-tr="⚡ Pika 6-Step (Önerilen)" onclick="applyPreset('pika', this)">⚡ Pika 6-Step (Recommended)</button>
           <button class="chip" onclick="applyPreset('dmad', this)">🚀 DMAD 4-Step Turbo</button>
           <button class="chip" onclick="applyPreset('dwd', this)">🎬 DWD 4-Step (pi-H3)</button>
-          <button class="chip" onclick="applyPreset('still', this)">🖼️ Tek Kare Görsel</button>
-          <button class="chip" style="border-color:rgba(250,204,21,0.5); color:#fde047;" onclick="saveCustomPreset()">⭐ Tarif Kaydet</button>
+          <button class="chip" data-en="🖼️ Still Image" data-tr="🖼️ Tek Kare Görsel" onclick="applyPreset('still', this)">🖼️ Still Image</button>
+          <button class="chip" style="border-color:rgba(250,204,21,0.5); color:#fde047;" data-en="⭐ Save Preset" data-tr="⭐ Tarif Kaydet" onclick="saveCustomPreset()">⭐ Save Preset</button>
         </div>
         <div class="chips" id="customPresetChips" style="display:none;"></div>
 
@@ -669,106 +669,106 @@
         <select id="checkpoint"></select>
 
         <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
-          <label style="margin:0;">LoRA'lar (İstediğin kadar ekle)</label>
-          <button class="btn btn-ghost" onclick="addLoraRow()">+ LoRA Ekle</button>
+          <label style="margin:0;" data-en="LoRAs (Add as many as needed)" data-tr="LoRA'lar (İstediğin kadar ekle)">LoRAs (Add as many as needed)</label>
+          <button class="btn btn-ghost" data-en="+ Add LoRA" data-tr="+ LoRA Ekle" onclick="addLoraRow()">+ Add LoRA</button>
         </div>
         <div id="loraList" style="margin-top:6px;"></div>
       </div>
 
       <div style="display:flex; gap:10px; margin-bottom:14px; align-items:stretch;">
-        <button id="renderBtn" class="btn btn-primary" onclick="startRender()">▶ ÜRETİMİ BAŞLAT</button>
-        <select id="batchCount" title="Aynı prompttan kaç varyasyon sıraya atılsın?" style="width:78px; flex:0 0 78px; font-weight:700; text-align:center;">
+        <button id="renderBtn" class="btn btn-primary" data-en="▶ START GENERATION" data-tr="▶ ÜRETİMİ BAŞLAT" onclick="startRender()">▶ START GENERATION</button>
+        <select id="batchCount" title="Number of batch variations to queue" style="width:78px; flex:0 0 78px; font-weight:700; text-align:center;">
           <option value="1" selected>x1</option>
           <option value="2">x2</option>
           <option value="3">x3</option>
           <option value="5">x5</option>
         </select>
-        <button id="cancelBtn" class="btn btn-danger" style="display:none; min-width:130px; padding:12px 16px;" onclick="cancelRender()">⏹ Durdur</button>
+        <button id="cancelBtn" class="btn btn-danger" style="display:none; min-width:130px; padding:12px 16px;" data-en="⏹ Stop" data-tr="⏹ Durdur" onclick="cancelRender()">⏹ Stop</button>
       </div>
 
       <div id="cardPrompt" class="card">
         <h2 id="handlePrompt" class="drag-handle">
           <span>2. Prompt</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <button class="btn" style="background:rgba(34,197,94,0.22); color:#86efac; border:1px solid rgba(34,197,94,0.5); padding:6px 11px; font-size:12px;" onclick="clearAndPastePrompt()">📋 Temizle &amp; Yapıştır</button>
-            <button class="btn btn-ghost" onclick="clearPrompt()">🗑 Temizle</button>
-            <button class="btn btn-ghost" onclick="fillRef2VASemplate()">📝 Ref2VA Şablonu</button>
-            <button class="btn btn-ghost win-btn" title="Küçült" onclick="resizeCardWin('cardPrompt','tela_float_prompt',-60)">−</button>
-            <button class="btn btn-ghost win-btn" title="Büyüt" onclick="resizeCardWin('cardPrompt','tela_float_prompt',60)">+</button>
-            <button id="floatPromptBtn" class="btn btn-ghost win-btn" onclick="toggleFloat('cardPrompt','floatPromptBtn','tela_float_prompt')">↗ Taşı</button>
+            <button class="btn" style="background:rgba(34,197,94,0.22); color:#86efac; border:1px solid rgba(34,197,94,0.5); padding:6px 11px; font-size:12px;" data-en="📋 Clear &amp; Paste" data-tr="📋 Temizle &amp; Yapıştır" onclick="clearAndPastePrompt()">📋 Clear &amp; Paste</button>
+            <button class="btn btn-ghost" data-en="🗑 Clear" data-tr="🗑 Temizle" onclick="clearPrompt()">🗑 Clear</button>
+            <button class="btn btn-ghost" data-en="📝 Ref2VA Template" data-tr="📝 Ref2VA Şablonu" onclick="fillRef2VASemplate()">📝 Ref2VA Template</button>
+            <button class="btn btn-ghost win-btn" title="Shrink" onclick="resizeCardWin('cardPrompt','tela_float_prompt',-60)">−</button>
+            <button class="btn btn-ghost win-btn" title="Expand" onclick="resizeCardWin('cardPrompt','tela_float_prompt',60)">+</button>
+            <button id="floatPromptBtn" class="btn btn-ghost win-btn" data-en="↗ Detach" data-tr="↗ Taşı" onclick="toggleFloat('cardPrompt','floatPromptBtn','tela_float_prompt')">↗ Detach</button>
           </div>
         </h2>
         <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px; flex-wrap:wrap;">
-          <select id="llmModel" style="flex:1 1 200px; min-width:150px; padding:6px 9px; font-size:12px;" title="Oto H3 Prompt yazacak yerel GGUF modeli"></select>
-          <select id="mmprojModel" style="flex:0 1 190px; min-width:130px; padding:6px 8px; font-size:12px;" title="Görsel anlama (Vision) için mmproj.gguf dosyası"></select>
+          <select id="llmModel" style="flex:1 1 200px; min-width:150px; padding:6px 9px; font-size:12px;" title="Local GGUF model for Auto H3 Prompt"></select>
+          <select id="mmprojModel" style="flex:0 1 190px; min-width:130px; padding:6px 8px; font-size:12px;" title="Vision mmproj.gguf file"></select>
           <select id="autoPromptMode" style="width:118px; flex:0 0 118px; padding:6px 8px; font-size:12px;">
-            <option value="Ref2VA" selected>Ref2VA (6 Bölüm)</option>
+            <option value="Ref2VA" selected>Ref2VA (6-Part)</option>
             <option value="T2VA">Base (T2VA)</option>
           </select>
-          <button id="autoPromptBtn" class="btn" style="background:rgba(139,92,246,0.28); color:#ddd6fe; border:1px solid rgba(139,92,246,0.55); padding:6px 12px; font-size:12px; white-space:nowrap;" onclick="runAutoPrompt()">✨ Oto H3 Prompt</button>
-          <button id="llmInstToggleBtn" class="btn btn-ghost" style="padding:6px 10px; font-size:12px;" title="LLM'e kalıcı özel talimat / kural ekle" onclick="toggleLlmInst()">⚙️ Talimat</button>
-          <button id="autoPromptCancelBtn" class="btn btn-danger" style="display:none; padding:6px 10px; font-size:12px;" onclick="cancelAutoPrompt()">⏹ İptal</button>
+          <button id="autoPromptBtn" class="btn" style="background:rgba(139,92,246,0.28); color:#ddd6fe; border:1px solid rgba(139,92,246,0.55); padding:6px 12px; font-size:12px; white-space:nowrap;" data-en="✨ Auto H3 Prompt" data-tr="✨ Oto H3 Prompt" onclick="runAutoPrompt()">✨ Auto H3 Prompt</button>
+          <button id="llmInstToggleBtn" class="btn btn-ghost" style="padding:6px 10px; font-size:12px;" title="Custom persistent instructions for the LLM" data-en="⚙️ Rules" data-tr="⚙️ Talimat" onclick="toggleLlmInst()">⚙️ Rules</button>
+          <button id="autoPromptCancelBtn" class="btn btn-danger" style="display:none; padding:6px 10px; font-size:12px;" data-en="⏹ Cancel" data-tr="⏹ İptal" onclick="cancelAutoPrompt()">⏹ Cancel</button>
         </div>
         <div id="llmInstBox" style="display:none; margin-bottom:8px; background:#242933; border:1px solid var(--border); border-radius:8px; padding:8px;">
           <label style="font-size:11px; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <span>⚙️ LLM Özel Talimatı (Her Oto Prompt'ta uyacağı kuralların)</span>
+            <span data-en="⚙️ LLM Custom Instructions (applied to every Auto Prompt)" data-tr="⚙️ LLM Özel Talimatı (Her Oto Prompt'ta uyacağı kuralların)">⚙️ LLM Custom Instructions (applied to every Auto Prompt)</span>
             <span style="display:inline-flex; gap:6px; align-items:center;">
               <button id="llmInstEnableBtn" type="button" class="btn lora-switch on" style="padding:2px 9px !important;" onclick="toggleLlmInstEnabled()">ON</button>
-              <button class="btn btn-ghost" style="padding:1px 7px; font-size:10.5px;" onclick="document.getElementById('llmInstruction').value=''; updateLlmInstBadge(); saveState();">Temizle</button>
+              <button class="btn btn-ghost" style="padding:1px 7px; font-size:10.5px;" data-en="Clear" data-tr="Temizle" onclick="document.getElementById('llmInstruction').value=''; updateLlmInstBadge(); saveState();">Clear</button>
             </span>
           </label>
-          <textarea id="llmInstruction" style="min-height:54px; height:58px; font-size:12px;" placeholder="Örn: Diyalogları hep Türkçe yaz, kamera yakın plan olsun, LoRA trigger kelimesi olarak 'xyz' ekle..." oninput="updateLlmInstBadge(); saveState();"></textarea>
+          <textarea id="llmInstruction" style="min-height:54px; height:58px; font-size:12px;" placeholder="e.g. Write dialogue in English, use close-up camera, include LoRA trigger word..." oninput="updateLlmInstBadge(); saveState();"></textarea>
         </div>
         <div style="margin-bottom:8px;">
           <label style="font-size:11px; margin-bottom:3px; display:flex; justify-content:space-between; align-items:center;">
-            <span>💡 LLM Kısa Fikir Alanı (silinmez, düzenleyip tekrar üretebilirsin)</span>
-            <button class="btn btn-ghost" style="padding:1px 7px; font-size:10.5px;" onclick="document.getElementById('llmIdea').value=''; saveState();">Temizle</button>
+            <span data-en="💡 Short Idea Box (persists so you can iterate easily)" data-tr="💡 LLM Kısa Fikir Alanı (silinmez, düzenleyip tekrar üretebilirsin)">💡 Short Idea Box (persists so you can iterate easily)</span>
+            <button class="btn btn-ghost" style="padding:1px 7px; font-size:10.5px;" data-en="Clear" data-tr="Temizle" onclick="document.getElementById('llmIdea').value=''; saveState();">Clear</button>
           </label>
-          <textarea id="llmIdea" style="min-height:58px; height:64px; font-size:12.5px;" placeholder="Örn: ref 1 adam ve ref 2 kadın yolda yürürken ref 3 gelir ve merhaba der"></textarea>
+          <textarea id="llmIdea" style="min-height:58px; height:64px; font-size:12.5px;" placeholder="e.g. ref 1 man and ref 2 woman walking down the street as ref 3 greets them"></textarea>
         </div>
         <div id="apStatusBox" style="display:none; background:#242933; border:1px solid var(--border); border-radius:8px; padding:7px 10px; margin-bottom:8px;">
           <div style="display:flex; justify-content:space-between; font-size:11.5px; gap:8px;">
-            <span id="apPhaseText" style="color:#ddd6fe; font-weight:600;">Hazırlanıyor...</span>
-            <span id="apElapsedText" class="muted">0.0 sn</span>
+            <span id="apPhaseText" style="color:#ddd6fe; font-weight:600;">Preparing...</span>
+            <span id="apElapsedText" class="muted">0.0 s</span>
           </div>
           <div class="progress-wrap" style="margin:6px 0 0 0; height:7px;">
             <div id="apProgressBar" class="progress-bar" style="background:linear-gradient(90deg, #8b5cf6, #22c55e);"></div>
           </div>
         </div>
-        <textarea id="prompt" placeholder="Kısa fikrini yazıp '✨ Oto H3 Prompt' diyebilir ya da tam H3 promptunu buraya yapıştırabilirsin..."></textarea>
+        <textarea id="prompt" placeholder="Write a short idea and click '✨ Auto H3 Prompt', or paste a full H3 prompt here..."></textarea>
       </div>
 
       <div id="cardRefs" class="card">
         <h2 id="handleRefs" class="drag-handle">
-          <span>3. Referans Görseller / Video / Ses (İsteğe Bağlı)</span>
+          <span data-en="3. Reference Images / Video / Audio (Optional)" data-tr="3. Referans Görseller / Video / Ses (İsteğe Bağlı)">3. Reference Images / Video / Audio (Optional)</span>
           <div class="win-tools">
-            <button id="toggleRefsBtn" class="btn btn-ghost win-btn" onclick="toggleRefsBody()">▾ Gizle</button>
-            <button class="btn btn-ghost" onclick="addRefSlot()">+ Referans Ekle</button>
-            <button class="btn btn-ghost" onclick="clearRefs()">Temizle</button>
-            <button class="btn btn-ghost win-btn" title="Küçült" onclick="resizeCardWin('cardRefs','tela_float_refs',-60)">−</button>
-            <button class="btn btn-ghost win-btn" title="Büyüt" onclick="resizeCardWin('cardRefs','tela_float_refs',60)">+</button>
-            <button id="floatRefsBtn" class="btn btn-ghost win-btn" onclick="toggleFloat('cardRefs','floatRefsBtn','tela_float_refs')">↗ Taşı</button>
+            <button id="toggleRefsBtn" class="btn btn-ghost win-btn" data-en="▾ Hide" data-tr="▾ Gizle" onclick="toggleRefsBody()">▾ Hide</button>
+            <button class="btn btn-ghost" data-en="+ Add Ref" data-tr="+ Referans Ekle" onclick="addRefSlot()">+ Add Ref</button>
+            <button class="btn btn-ghost" data-en="Clear" data-tr="Temizle" onclick="clearRefs()">Clear</button>
+            <button class="btn btn-ghost win-btn" title="Shrink" onclick="resizeCardWin('cardRefs','tela_float_refs',-60)">−</button>
+            <button class="btn btn-ghost win-btn" title="Expand" onclick="resizeCardWin('cardRefs','tela_float_refs',60)">+</button>
+            <button id="floatRefsBtn" class="btn btn-ghost win-btn" data-en="↗ Detach" data-tr="↗ Taşı" onclick="toggleFloat('cardRefs','floatRefsBtn','tela_float_refs')">↗ Detach</button>
           </div>
         </h2>
         <div id="refsBody">
         <div id="refGrid" class="ref-grid"></div>
         <div class="row" style="margin-top:10px; margin-bottom:0;">
           <div>
-            <label>İlk Kare (--first-frame, I2V için)</label>
+            <label data-en="First Frame (--first-frame, for I2V)" data-tr="İlk Kare (--first-frame, I2V için)">First Frame (--first-frame, for I2V)</label>
             <div style="display:flex; gap:6px;">
-              <input type="text" id="firstFramePath" placeholder="Boş bırakılabilir" readonly />
+              <input type="text" id="firstFramePath" placeholder="Optional" readonly />
               <input type="file" id="firstFrameFile" style="display:none" onchange="uploadFrame('firstFramePath', this)" />
-              <button class="btn btn-ghost" onclick="document.getElementById('firstFrameFile').click()">Seç</button>
-              <button class="btn btn-danger" style="padding:6px 9px;" title="Temizle" onclick="clearFrame('firstFramePath','firstFrameFile')">×</button>
+              <button class="btn btn-ghost" data-en="Browse" data-tr="Seç" onclick="document.getElementById('firstFrameFile').click()">Browse</button>
+              <button class="btn btn-danger" style="padding:6px 9px;" title="Clear" onclick="clearFrame('firstFramePath','firstFrameFile')">×</button>
             </div>
           </div>
           <div>
-            <label>Son Kare (--last-frame, FL2V için)</label>
+            <label data-en="Last Frame (--last-frame, for FL2V)" data-tr="Son Kare (--last-frame, FL2V için)">Last Frame (--last-frame, for FL2V)</label>
             <div style="display:flex; gap:6px;">
-              <input type="text" id="lastFramePath" placeholder="Boş bırakılabilir" readonly />
+              <input type="text" id="lastFramePath" placeholder="Optional" readonly />
               <input type="file" id="lastFrameFile" style="display:none" onchange="uploadFrame('lastFramePath', this)" />
-              <button class="btn btn-ghost" onclick="document.getElementById('lastFrameFile').click()">Seç</button>
-              <button class="btn btn-danger" style="padding:6px 9px;" title="Temizle" onclick="clearFrame('lastFramePath','lastFrameFile')">×</button>
+              <button class="btn btn-ghost" data-en="Browse" data-tr="Seç" onclick="document.getElementById('lastFrameFile').click()">Browse</button>
+              <button class="btn btn-danger" style="padding:6px 9px;" title="Clear" onclick="clearFrame('lastFramePath','lastFrameFile')">×</button>
             </div>
           </div>
         </div>
@@ -777,17 +777,17 @@
 
       <div id="cardSettings" class="card">
         <h2 id="handleSettings" class="drag-handle">
-          <span>4. Çözünürlük, Süre &amp; Motor Ayarları</span>
+          <span data-en="4. Resolution, Duration &amp; Engine Settings" data-tr="4. Çözünürlük, Süre &amp; Motor Ayarları">4. Resolution, Duration &amp; Engine Settings</span>
           <div class="win-tools">
-            <button class="btn btn-ghost win-btn" title="Küçült" onclick="resizeCardWin('cardSettings','tela_float_settings',-60)">−</button>
-            <button class="btn btn-ghost win-btn" title="Büyüt" onclick="resizeCardWin('cardSettings','tela_float_settings',60)">+</button>
-            <button id="floatSettingsBtn" class="btn btn-ghost win-btn" onclick="toggleFloat('cardSettings','floatSettingsBtn','tela_float_settings')">↗ Taşı</button>
+            <button class="btn btn-ghost win-btn" title="Shrink" onclick="resizeCardWin('cardSettings','tela_float_settings',-60)">−</button>
+            <button class="btn btn-ghost win-btn" title="Expand" onclick="resizeCardWin('cardSettings','tela_float_settings',60)">+</button>
+            <button id="floatSettingsBtn" class="btn btn-ghost win-btn" data-en="↗ Detach" data-tr="↗ Taşı" onclick="toggleFloat('cardSettings','floatSettingsBtn','tela_float_settings')">↗ Detach</button>
           </div>
         </h2>
 
-        <label>Hızlı Boyut</label>
+        <label data-en="Quick Resolution" data-tr="Hızlı Boyut">Quick Resolution</label>
         <div class="chips" id="sizeChips">
-          <button class="chip active" onclick="setSize('960x960', this)">1:1 Kare (960x960)</button>
+          <button class="chip active" onclick="setSize('960x960', this)">1:1 Square (960x960)</button>
           <button class="chip" onclick="setSize('512x512', this)">1:1 512p (512x512)</button>
           <button class="chip" onclick="setSize('896x512', this)">16:9 512p (896x512)</button>
           <button class="chip" onclick="setSize('512x896', this)">9:16 512p (512x896)</button>
@@ -797,34 +797,34 @@
           <button class="chip" onclick="setSize('1088x1920', this)">9:16 1080p</button>
         </div>
 
-        <label>Hızlı Süre</label>
+        <label data-en="Quick Duration" data-tr="Hızlı Süre">Quick Duration</label>
         <div class="chips">
-          <button class="chip" onclick="setFrames(73)">3 sn (73f)</button>
-          <button class="chip" onclick="setFrames(124)">5.2 sn (124f)</button>
-          <button class="chip" onclick="setFrames(192)">8 sn (192f)</button>
-          <button class="chip" onclick="setFrames(217)">9 sn (217f)</button>
-          <button class="chip" onclick="setFrames(1)">Tek Kare (1f)</button>
+          <button class="chip" onclick="setFrames(73)">3s (73f)</button>
+          <button class="chip" onclick="setFrames(124)">5.2s (124f)</button>
+          <button class="chip" onclick="setFrames(192)">8s (192f)</button>
+          <button class="chip" onclick="setFrames(217)">9s (217f)</button>
+          <button class="chip" data-en="Still (1f)" data-tr="Tek Kare (1f)" onclick="setFrames(1)">Still (1f)</button>
         </div>
 
         <div class="row-4">
           <div>
-            <label>Boyut (WxH)</label>
+            <label data-en="Size (WxH)" data-tr="Boyut (WxH)">Size (WxH)</label>
             <input type="text" id="size" value="960x960" />
           </div>
           <div>
-            <label>Kare (Frames)</label>
+            <label data-en="Frames" data-tr="Kare (Frames)">Frames</label>
             <input type="number" id="frames" value="124" min="1" max="480" />
           </div>
           <div>
-            <label>Ses (--audio)</label>
+            <label data-en="Audio (--audio)" data-tr="Ses (--audio)">Audio (--audio)</label>
             <select id="audio">
-              <option value="generate" selected>generate (Üret)</option>
-              <option value="none">none (Sessiz)</option>
-              <option value="forced">forced (Ref sesten)</option>
+              <option value="generate" selected>generate</option>
+              <option value="none">none (Silent)</option>
+              <option value="forced">forced (From Ref)</option>
             </select>
           </div>
           <div>
-            <label>Seed (-1 = Rastgele)</label>
+            <label data-en="Seed (-1 = Random)" data-tr="Seed (-1 = Rastgele)">Seed (-1 = Random)</label>
             <input type="number" id="seed" value="-1" />
           </div>
         </div>
@@ -842,7 +842,7 @@
             </select>
           </div>
           <div>
-            <label>Steps (Knots boşsa)</label>
+            <label data-en="Steps (if Knots empty)" data-tr="Steps (Knots boşsa)">Steps (if Knots empty)</label>
             <input type="number" id="steps" value="4" placeholder="4" />
           </div>
           <div>
@@ -851,18 +851,18 @@
           </div>
           <div>
             <label>Shift</label>
-            <input type="text" id="shift" value="" placeholder="6/3 veya 12/3" />
+            <input type="text" id="shift" value="" placeholder="6/3 or 12/3" />
           </div>
         </div>
 
         <div style="margin-bottom:10px;">
-          <label>Knots (Pika 6-Step için dolu, başka sampler'da boş bırak)</label>
-          <input type="text" id="knots" value="" placeholder="Örn: 1.0,0.972973,0.923077,0.8,0.571429,0.333333,0.0" />
+          <label data-en="Knots (used for Pika 6-Step; leave blank for other samplers)" data-tr="Knots (Pika 6-Step için dolu, başka sampler'da boş bırak)">Knots (used for Pika 6-Step; leave blank for other samplers)</label>
+          <input type="text" id="knots" value="" placeholder="e.g. 1.0,0.972973,0.923077,0.8,0.571429,0.333333,0.0" />
         </div>
 
         <div class="row-4">
           <div>
-            <label>VRAM Bütçesi</label>
+            <label data-en="VRAM Budget" data-tr="VRAM Bütçesi">VRAM Budget</label>
             <select id="vramBudget">
               <option value="14gb" selected>14gb</option>
               <option value="12gb">12gb</option>
@@ -873,7 +873,7 @@
             </select>
           </div>
           <div>
-            <label>RAM Bütçesi</label>
+            <label data-en="RAM Budget" data-tr="RAM Bütçesi">RAM Budget</label>
             <select id="ramBudget">
               <option value="16gb" selected>16gb</option>
               <option value="12gb">12gb</option>
@@ -886,58 +886,58 @@
             <label>DiT Quant</label>
             <select id="quantDit">
               <option value="auto" selected>auto</option>
-              <option value="nvfp4a8">nvfp4a8 (Blackwell En Kaliteli)</option>
-              <option value="nvfp4">nvfp4 (Blackwell En Hızlı)</option>
+              <option value="nvfp4a8">nvfp4a8 (Blackwell Quality)</option>
+              <option value="nvfp4">nvfp4 (Blackwell Fastest)</option>
               <option value="w4a8">w4a8 (4-bit)</option>
               <option value="int8">int8</option>
             </select>
           </div>
           <div>
-            <label>Dosya Adı (Opsiyonel)</label>
-            <input type="text" id="filename" placeholder="oto_tarih.mp4" />
+            <label data-en="Filename (Optional)" data-tr="Dosya Adı (Opsiyonel)">Filename (Optional)</label>
+            <input type="text" id="filename" placeholder="auto_timestamp.mp4" />
           </div>
         </div>
       </div>
     </div>
 
-    <div id="mainDivider" class="main-divider" title="1-2-3-4 panelinin genişliğini sola/sağa sürükleyerek ayarla"></div>
+    <div id="mainDivider" class="main-divider" title="Drag left/right to resize panel width"></div>
 
-    <!-- SAĞ KOLON: CANLI İZLEME & GALERİ -->
+    <!-- RIGHT COLUMN: LIVE PREVIEW & GALLERY -->
     <div id="colPreview" class="col-preview">
       <div id="cardLive" class="card media-win">
-        <h2 id="previewDragHandle" class="drag-handle" title="Ayırıldığında buradan tutup taşıyabilirsin">
-          <span id="previewTitle" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">⚡ Canlı Önizleme</span>
+        <h2 id="previewDragHandle" class="drag-handle" title="Drag here when detached">
+          <span id="previewTitle" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" data-en="⚡ Live Preview" data-tr="⚡ Canlı Önizleme">⚡ Live Preview</span>
           <div class="win-tools">
-            <span id="elapsedText" class="muted" style="margin-right:4px;">0.0 sn</span>
-            <label title="Canlı önizleme çözünürlük kalitesi (%10 - %100)" style="display:inline-flex; align-items:center; gap:4px; margin:0 4px 0 0; font-size:11px; color:var(--muted); text-transform:none;">
-              <span>Kalite</span>
-              <input type="range" id="previewQuality" min="10" max="100" step="10" value="50" style="width:68px; padding:0; accent-color:var(--accent); cursor:pointer;" oninput="document.getElementById('previewQualityVal').textContent='%' + this.value; saveState();" />
-              <span id="previewQualityVal" style="min-width:30px; color:var(--text); font-weight:600;">%50</span>
+            <span id="elapsedText" class="muted" style="margin-right:4px;">0.0 s</span>
+            <label title="Live preview resolution quality (10% - 100%)" style="display:inline-flex; align-items:center; gap:4px; margin:0 4px 0 0; font-size:11px; color:var(--muted); text-transform:none;">
+              <span data-en="Quality" data-tr="Kalite">Quality</span>
+              <input type="range" id="previewQuality" min="10" max="100" step="10" value="50" style="width:68px; padding:0; accent-color:var(--accent); cursor:pointer;" oninput="document.getElementById('previewQualityVal').textContent=this.value + '%'; saveState();" />
+              <span id="previewQualityVal" style="min-width:30px; color:var(--text); font-weight:600;">50%</span>
             </label>
-            <button id="liveToggleBtn" class="btn btn-ghost win-btn" title="Canlı durum panelini aç/kapat" onclick="toggleLiveDrawer()">☰ Durum</button>
-            <a id="downloadLink" href="#" download style="display:none; color:#8ab4ff; font-size:12px; text-decoration:none; padding:0 4px;" title="İndir">⬇</a>
-            <button class="btn btn-ghost win-btn" title="Küçült" onclick="resizeLiveWin(-60)">−</button>
-            <button class="btn btn-ghost win-btn" title="Büyüt" onclick="resizeLiveWin(60)">+</button>
-            <button id="floatPreviewBtn" class="btn btn-ghost win-btn" title="Ekranda istediğin yere taşı" onclick="toggleFloat('cardLive', 'floatPreviewBtn', 'tela_float_prev')">↗ Taşı</button>
+            <button id="liveToggleBtn" class="btn btn-ghost win-btn" title="Toggle live status drawer" data-en="☰ Status" data-tr="☰ Durum" onclick="toggleLiveDrawer()">☰ Status</button>
+            <a id="downloadLink" href="#" download style="display:none; color:#8ab4ff; font-size:12px; text-decoration:none; padding:0 4px;" title="Download">⬇</a>
+            <button class="btn btn-ghost win-btn" title="Shrink" onclick="resizeLiveWin(-60)">−</button>
+            <button class="btn btn-ghost win-btn" title="Expand" onclick="resizeLiveWin(60)">+</button>
+            <button id="floatPreviewBtn" class="btn btn-ghost win-btn" title="Detach to floating window" data-en="↗ Detach" data-tr="↗ Taşı" onclick="toggleFloat('cardLive', 'floatPreviewBtn', 'tela_float_prev')">↗ Detach</button>
           </div>
         </h2>
         <div id="liveBody" class="live-body">
           <div id="liveDrawer" class="live-drawer">
             <div style="display:flex; justify-content:space-between; font-size:12px; gap:6px; flex-wrap:wrap;">
-              <span id="phaseText">Bekliyor...</span>
+              <span id="phaseText" data-en="Idle..." data-tr="Bekliyor...">Idle...</span>
               <span id="speedText" style="color:#4ade80; font-weight:600;"></span>
             </div>
             <div style="font-size:11px; color:var(--muted); margin-top:2px;" id="vramText"></div>
             <div class="progress-wrap">
               <div id="progressBar" class="progress-bar"></div>
             </div>
-            <div id="logBox" class="log-box">Hazır. Model ve prompt seçip "ÜRETİMİ BAŞLAT" butonuna bas.</div>
+            <div id="logBox" class="log-box">Ready. Select a model and prompt, then click "START GENERATION".</div>
             <div id="queueBox" class="queue-box"></div>
           </div>
-          <div id="splitDivider" class="split-divider" title="Sürükleyerek genişliği ayarla"></div>
+          <div id="splitDivider" class="split-divider" title="Drag to resize"></div>
           <div class="live-main">
             <div id="playerWrap" class="player-wrap">
-              <span class="muted" style="padding:10px; text-align:center;">Canlı önizleme ve son video burada oynar</span>
+              <span class="muted" style="padding:10px; text-align:center;" data-en="Live step preview and finished video play here" data-tr="Canlı önizleme ve son video burada oynar">Live step preview and finished video play here</span>
             </div>
           </div>
         </div>
@@ -945,25 +945,25 @@
 
       <div id="cardGallery" class="card media-win">
         <h2 id="handleGallery" class="drag-handle">
-          <span id="historyTitle" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎬 Geçmiş Çıktılar</span>
+          <span id="historyTitle" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" data-en="🎬 Output Gallery" data-tr="🎬 Geçmiş Çıktılar">🎬 Output Gallery</span>
           <div class="win-tools">
-            <button id="vlcToggleBtn" class="btn btn-ghost win-btn" title="Oynatma listesini aç/kapat" onclick="toggleVlcDrawer()">☰ Liste</button>
-            <button id="metaLoadBtn" class="btn btn-ghost win-btn" style="display:none; border-color:rgba(79,140,255,0.5); color:#93c5fd;" title="Bu videonun model, LoRA, seed ve çözünürlük ayarlarını geri yükle (mevcut promptuna dokunmaz)" onclick="loadActiveMeta()">↩ Ayarlar</button>
-            <button id="lastFrameFirstBtn" class="btn btn-ghost win-btn" style="display:none;" title="Bu videonun son karesini İlk Kare yap (devam sahnesi)" onclick="useLastFrame('first')">➡ İlk Kare</button>
-            <button id="lastFrameRefBtn" class="btn btn-ghost win-btn" style="display:none;" title="Bu videonun son karesini Ref 1 yap" onclick="useLastFrame('ref1')">➡ Ref 1</button>
-            <button class="btn" style="padding:5px 11px; font-size:12px; font-weight:600; background:rgba(79,140,255,0.22); color:#93c5fd; border:1px solid rgba(79,140,255,0.55);" title="Listeyi yenile" onclick="loadOutputs()">🔄 Yenile</button>
-            <button class="btn btn-danger win-btn" title="Oynatma listesini temizle (dosyalar _arsiv klasörüne taşınır)" onclick="clearOutputsList()">🗑 Temizle</button>
-            <a id="historyDownload" href="#" download style="display:none; color:#8ab4ff; font-size:12px; text-decoration:none; padding:0 4px;" title="İndir">⬇</a>
-            <button class="btn btn-ghost win-btn" title="Küçült" onclick="resizeVlcWin(-60)">−</button>
-            <button class="btn btn-ghost win-btn" title="Büyüt" onclick="resizeVlcWin(60)">+</button>
-            <button id="floatGalleryBtn" class="btn btn-ghost win-btn" onclick="toggleFloat('cardGallery','floatGalleryBtn','tela_float_gallery')">↗ Taşı</button>
+            <button id="vlcToggleBtn" class="btn btn-ghost win-btn" title="Toggle playlist drawer" data-en="☰ List" data-tr="☰ Liste" onclick="toggleVlcDrawer()">☰ List</button>
+            <button id="metaLoadBtn" class="btn btn-ghost win-btn" style="display:none; border-color:rgba(79,140,255,0.5); color:#93c5fd;" title="Restore model, LoRA, seed and resolution settings from this video" data-en="↩ Settings" data-tr="↩ Ayarlar" onclick="loadActiveMeta()">↩ Settings</button>
+            <button id="lastFrameFirstBtn" class="btn btn-ghost win-btn" style="display:none;" title="Use last frame as First Frame (continue scene)" data-en="➡ First Frame" data-tr="➡ İlk Kare" onclick="useLastFrame('first')">➡ First Frame</button>
+            <button id="lastFrameRefBtn" class="btn btn-ghost win-btn" style="display:none;" title="Use last frame as Ref 1" onclick="useLastFrame('ref1')">➡ Ref 1</button>
+            <button class="btn" style="padding:5px 11px; font-size:12px; font-weight:600; background:rgba(79,140,255,0.22); color:#93c5fd; border:1px solid rgba(79,140,255,0.55);" title="Refresh gallery" data-en="🔄 Refresh" data-tr="🔄 Yenile" onclick="loadOutputs()">🔄 Refresh</button>
+            <button class="btn btn-danger win-btn" title="Archive and clear playlist" data-en="🗑 Clear" data-tr="🗑 Temizle" onclick="clearOutputsList()">🗑 Clear</button>
+            <a id="historyDownload" href="#" download style="display:none; color:#8ab4ff; font-size:12px; text-decoration:none; padding:0 4px;" title="Download">⬇</a>
+            <button class="btn btn-ghost win-btn" title="Shrink" onclick="resizeVlcWin(-60)">−</button>
+            <button class="btn btn-ghost win-btn" title="Expand" onclick="resizeVlcWin(60)">+</button>
+            <button id="floatGalleryBtn" class="btn btn-ghost win-btn" data-en="↗ Detach" data-tr="↗ Taşı" onclick="toggleFloat('cardGallery','floatGalleryBtn','tela_float_gallery')">↗ Detach</button>
           </div>
         </h2>
         <div id="vlcBody" class="vlc-body">
           <div id="gallery" class="vlc-drawer"></div>
           <div class="vlc-main">
             <div id="historyPlayerWrap" class="player-wrap">
-              <span class="muted" style="padding:12px; text-align:center;">Soldaki listeden bir çıktı seçip izleyebilirsin</span>
+              <span class="muted" style="padding:12px; text-align:center;" data-en="Select a video from the left playlist to play" data-tr="Soldaki listeden bir çıktı seçip izleyebilirsin">Select a video from the left playlist to play</span>
             </div>
           </div>
         </div>
@@ -1389,7 +1389,9 @@
       sel.innerHTML = '';
       const emptyOpt = document.createElement('option');
       emptyOpt.value = '';
-      emptyOpt.textContent = q ? `-- Eşleşenler ("${query}") --` : '-- LoRA Seçme --';
+      emptyOpt.textContent = q
+        ? (currentLang === 'tr' ? `-- Eşleşenler ("${query}") --` : `-- Matches ("${query}") --`)
+        : (currentLang === 'tr' ? '-- LoRA Seçme --' : '-- No LoRA --');
       sel.appendChild(emptyOpt);
 
       const sortedLoras = [...MODELS.loras].sort((a, b) => {
@@ -1466,7 +1468,7 @@
       const search = document.createElement('input');
       search.type = 'text';
       search.className = 'lora-search';
-      search.placeholder = '🔍 Ara...';
+      search.placeholder = currentLang === 'tr' ? '🔍 Ara...' : '🔍 Search...';
 
       const sel = document.createElement('select');
       sel.className = 'lora-select';
@@ -2156,8 +2158,8 @@ Warm, subtle acoustic piano underscore.`;
       mergeBar.style.justifyContent = 'space-between';
       mergeBar.style.alignItems = 'center';
       mergeBar.style.marginBottom = '4px';
-      mergeBar.innerHTML = `<span class="muted" style="font-size:10.5px;">Birleştirmek için işaretle</span>
-        <button class="btn btn-ghost win-btn" onclick="mergeSelectedVideos()">🎞 Birleştir</button>`;
+      mergeBar.innerHTML = `<span class="muted" style="font-size:10.5px;">${currentLang === 'tr' ? 'Birleştirmek için işaretle' : 'Select clips to merge'}</span>
+        <button class="btn btn-ghost win-btn" onclick="mergeSelectedVideos()">🎞 ${currentLang === 'tr' ? 'Birleştir' : 'Merge'}</button>`;
       gal.appendChild(mergeBar);
 
       for (const item of data.outputs) {
@@ -2226,19 +2228,20 @@ Warm, subtle acoustic piano underscore.`;
       const qLen = s.queue_len || 0;
       const pill = document.getElementById('statusPill');
       pill.className = 'status-pill ' + s.status;
+      const isTr = currentLang === 'tr';
       pill.textContent = s.running
-        ? (qLen > 0 ? `Üretiliyor (+${qLen} sırada)` : 'Üretiliyor...')
-        : (s.status === 'done' ? 'Tamamlandı' : (s.status === 'error' ? 'Hata' : 'Hazır'));
+        ? (qLen > 0 ? (isTr ? `Üretiliyor (+${qLen} sırada)` : `Rendering (+${qLen} queued)`) : (isTr ? 'Üretiliyor...' : 'Rendering...'))
+        : (s.status === 'done' ? (isTr ? 'Tamamlandı' : 'Done') : (s.status === 'error' ? (isTr ? 'Hata' : 'Error') : (isTr ? 'Hazır' : 'Ready')));
 
       const rBtn = document.getElementById('renderBtn');
       rBtn.disabled = false;
       rBtn.textContent = s.running
-        ? (qLen > 0 ? `➕ SIRAYA EKLE (Sırada: ${qLen})` : '➕ SIRAYA EKLE')
-        : '▶ ÜRETİMİ BAŞLAT';
+        ? (qLen > 0 ? (isTr ? `➕ SIRAYA EKLE (Sırada: ${qLen})` : `➕ ADD TO QUEUE (${qLen} queued)`) : (isTr ? '➕ SIRAYA EKLE' : '➕ ADD TO QUEUE'))
+        : (isTr ? '▶ ÜRETİMİ BAŞLAT' : '▶ START GENERATION');
 
       document.getElementById('cancelBtn').style.display = s.running ? 'inline-flex' : 'none';
-      document.getElementById('elapsedText').textContent = (s.elapsed || 0).toFixed(1) + ' sn';
-      document.getElementById('phaseText').textContent = s.phase || 'Bekliyor...';
+      document.getElementById('elapsedText').textContent = (s.elapsed || 0).toFixed(1) + (isTr ? ' sn' : ' s');
+      document.getElementById('phaseText').textContent = s.phase || (isTr ? 'Bekliyor...' : 'Idle...');
       document.getElementById('speedText').textContent = s.speed ? ('⚡ ' + s.speed) : '';
       document.getElementById('vramText').textContent = s.vram ? ('VRAM: ' + s.vram) : '';
 
@@ -2738,6 +2741,9 @@ Warm, subtle acoustic piano underscore.`;
       document.documentElement.lang = currentLang;
       try { localStorage.setItem('tela_lang', currentLang); } catch (e) {}
       const t = I18N[currentLang];
+      document.querySelectorAll('[data-en][data-tr]').forEach(el => {
+        el.textContent = currentLang === 'tr' ? el.getAttribute('data-tr') : el.getAttribute('data-en');
+      });
       const setText = (id, val) => { const el = document.getElementById(id); if (el && val) el.textContent = val; };
       const setPh = (id, val) => { const el = document.getElementById(id); if (el && val) el.placeholder = val; };
       const setHead = (id, val) => { const el = document.querySelector(`#${id} > span`); if (el && val) el.textContent = val; };
